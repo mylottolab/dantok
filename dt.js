@@ -169,6 +169,7 @@
     setTimeout(function(){ pushSync().catch(function(){}); }, 1500); })();
   /* 🍎 2026-12-02 앱스토어 출시 — 휴대폰 브라우저 · 컴퓨터로 볼 때만 첫 화면 위에 「App Store에서 받기」 (앱 안에서는 안 보임) */
   var APPSTORE = 'https://apps.apple.com/app/id6835738691';
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.weaveapp.dantok';
   function storeBar(){
     try {
       if (isApp() || document.getElementById('dtStore')) return;
@@ -176,15 +177,20 @@
       if (!/^(index|home)?(\.html)?$/.test(page)) return;
       var host = document.querySelector('.w'); if (!host) return;
       var en = (document.documentElement.lang || '').indexOf('en') === 0;
-      var a = document.createElement('a'); a.id = 'dtStore'; a.href = APPSTORE; a.target = '_blank'; a.rel = 'noopener';
-      a.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#111;color:#fff;text-decoration:none;font-weight:800';
-      a.innerHTML = '<span style="font-size:26px;line-height:1" aria-hidden="true">📱</span>' +
-        '<span style="flex:1;min-width:0"><small style="display:block;font-size:12px;opacity:.8;font-weight:600">' + (en ? 'Download on the' : '아이폰 · 아이패드') + '</small>' +
-        '<span style="font-size:17px">' + (en ? 'App Store' : 'App Store에서 받기') + '</span></span><span aria-hidden="true">›</span>';
+      var box = document.createElement('div'); box.id = 'dtStore';
+      box.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
+      function btn(href, icon, top, name){
+        return '<a href="' + href + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#111;color:#fff;text-decoration:none;font-weight:800;min-width:0">' +
+          '<span style="font-size:22px;line-height:1" aria-hidden="true">' + icon + '</span><span style="min-width:0"><small style="display:block;font-size:11px;opacity:.8;font-weight:600">' + top + '</small>' +
+          '<span style="font-size:15px;white-space:nowrap">' + name + '</span></span></a>';
+      }
+      box.innerHTML = btn(APPSTORE, '📱', en ? 'Download on the' : '아이폰 · 아이패드', 'App Store') +
+                      btn(PLAY, '▶', en ? 'Get it on' : '안드로이드', 'Google Play');
+      var a = box;
       host.insertBefore(a, host.children[1] || null);   // 맨 위 이름 줄 바로 아래
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', storeBar); else setTimeout(storeBar, 0);
   window.DT = { sb: sb, URL0: URL0, $: $, esc: esc, toast: toast, errText: errText, ERR: ERR, ready: ready, rpc: rpc, av: av, initial: initial,
-                when: when, hm: hm, day: day, size: size, sheet: sheet, themeBtn: themeBtn, copy: copy, share: share, SITE: 'https://dantok.kr/', songs: songs, songUrl: songUrl, keepSheet: keepSheet, restoreSheet: restoreSheet, keepBanner: keepBanner, isApp: isApp, pushSync: pushSync, APPSTORE: APPSTORE };
+                when: when, hm: hm, day: day, size: size, sheet: sheet, themeBtn: themeBtn, copy: copy, share: share, SITE: 'https://dantok.kr/', songs: songs, songUrl: songUrl, keepSheet: keepSheet, restoreSheet: restoreSheet, keepBanner: keepBanner, isApp: isApp, pushSync: pushSync, APPSTORE: APPSTORE, PLAY: PLAY };
 })();
