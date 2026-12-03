@@ -15,7 +15,7 @@
 <script src="dantok_home_mode.js?v=20261122b"></script>
 <script>/* 🚪 2026-11-22 새 첫 화면(시안) — 스위치가 'new' 이면 home.html 로(초대 ?j= 는 그대로 넘김) */
 try { if (window.DANTOK_HOME === 'new') location.replace('home.html' + location.search); } catch (e) {}</script>
-<script src="dt.js?v=20261202b"></script>
+<script src="dt.js?v=20261204a"></script>
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
 <script src="dt_pay.js?v=20261117e"></script>
@@ -144,12 +144,14 @@ async function joinCard(code){
   if (!p.ok) { box.innerHTML = '<h2>🔑 초대</h2><p class="err">' + esc(DT.errText(p.error)) + '</p>'; return; }
   if (p.joined) { go(p.id); return; }
   box.innerHTML = '<h2>💬 「' + esc(p.name) + '」에 초대받았어요</h2><p>지금 ' + p.count + '명이 있어요. 전화번호는 필요 없어요.</p>' +
-    (p.full ? '<p class="err">방이 꽉 찼어요.</p>' : '<label>이 방에서 쓸 내 별명<input id="jNick" maxlength="16" placeholder="예) 엄마 · 김OO"></label><p class="err" id="jErr" hidden></p><button class="btn sun" id="jGo" type="button">들어가기</button>');
-  if (p.full) return;
+    (p.full ? '<p class="err">방이 꽉 찼어요.</p>' : p.waiting ? '<p>🚪 들어오기 신청을 보냈어요. 방장 · 부방장이 받아 주면 들어갈 수 있어요.</p>' : '<label>이 방에서 쓸 내 별명<input id="jNick" maxlength="16" placeholder="예) 엄마 · 김OO"></label>' +
+      (p.join_q ? '<label>방장 질문: ' + esc(p.join_q) + '<input id="jAns" maxlength="200"></label>' : '') + (p.approval ? '<p class="hint">이 방은 방장 · 부방장이 받아 줘야 들어갈 수 있어요.</p>' : '') +
+      '<p class="err" id="jErr" hidden></p><button class="btn sun" id="jGo" type="button">' + (p.approval ? '들어오기 신청' : '들어가기') + '</button>');
+  if (p.full || p.waiting) return;
   $('jNick').value = lastNick();
   $('jGo').onclick = async function(){
     var b = this; b.disabled = true; $('jErr').hidden = true;
-    try { var r = await DT.rpc('dt_join', { p_code: code, p_nick: $('jNick').value }); if (!r.ok) throw r.error; keepNick($('jNick').value.trim()); go(r.id); }
+    try { var r = await DT.rpc('dt_join2', { p_code: code, p_nick: $('jNick').value, p_answer: $('jAns') ? $('jAns').value : null }); if (!r.ok && r.error === 'pending') { keepNick($('jNick').value.trim()); b.textContent = '✔ 신청했어요'; $('jErr').textContent = DT.errText('pending'); $('jErr').hidden = false; return; } if (!r.ok) throw r.error; keepNick($('jNick').value.trim()); go(r.id); }
     catch (e) { $('jErr').textContent = DT.errText(e); $('jErr').hidden = false; b.disabled = false; }
   };
 }

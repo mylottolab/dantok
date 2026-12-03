@@ -17,7 +17,8 @@
 <link rel="stylesheet" href="dt.css?v=20261117d">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="dt.js?v=20261202b"></script>
+<script src="dt.js?v=20261204a"></script>
+<script src="dt_plus.js?v=20261204a"></script>
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
 <script src="dt_pay.js?v=20261117e"></script>
@@ -127,6 +128,31 @@ body{ display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
 .songs{ display:flex; flex-direction:column; }
 .songs button{ display:flex; gap:10px; align-items:center; text-align:left; border:none; border-bottom:1px solid var(--line); background:none; color:var(--ink); font:inherit; padding:10px 4px; cursor:pointer; }
 .songs button small{ color:var(--sub); }
+/* 🔴 2026-12-04 확장: 카드 · 공감 · 고정 · 멘션 · 링크 미리보기 */
+.pins{ flex:none; background:var(--tint); color:var(--ink); padding:7px max(14px, env(safe-area-inset-right)) 7px max(14px, env(safe-area-inset-left)); font-size:14px; font-weight:700; display:flex; gap:8px; align-items:center; cursor:pointer; border-bottom:1px solid var(--line); }
+.pins span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pins small{ color:var(--sub); }
+.b.card{ min-width:min(240px, 64vw); max-width:min(300px, 74vw); display:flex; flex-direction:column; gap:6px; white-space:normal; }
+.m.mine .b.card{ background:var(--their); color:var(--ink); border:1.5px solid var(--sun); }
+.card .ch{ font-size:12.5px; font-weight:800; color:var(--sub); } .card .ct{ font-size:16.5px; font-weight:800; } .card .ct.big{ font-size:20px; }
+.card .cl{ font-size:14.5px; } .card .cf{ font-size:12.5px; color:var(--sub); } .card .cf a{ color:var(--sky); font-weight:700; text-decoration:underline; cursor:pointer; }
+.card .opt{ position:relative; display:flex; justify-content:space-between; gap:8px; width:100%; text-align:left; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:8px 10px; font:inherit; font-size:14.5px; font-weight:700; cursor:pointer; overflow:hidden; }
+.card .opt i{ position:absolute; left:0; top:0; bottom:0; background:var(--tint); z-index:0; } .card .opt span, .card .opt b{ position:relative; z-index:1; }
+.card .opt.on{ border-color:var(--sun); } .card .opt:disabled{ cursor:default; opacity:.85; }
+.card .rs{ display:flex; gap:6px; flex-wrap:wrap; } .card .rs button{ flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:7px 8px; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; }
+.card .rs button.on{ background:var(--sun); border-color:var(--sun); color:#1b1b1b; } .card .rs button:disabled{ opacity:.6; }
+.card .pb{ height:8px; border-radius:5px; background:var(--tint); overflow:hidden; } .card .pb i{ display:block; height:100%; background:var(--sun); }
+.rx{ display:flex; gap:4px; flex-wrap:wrap; } .m.mine .rx{ justify-content:flex-end; }
+.rx button{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:1px 8px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; } .rx button.on{ border-color:var(--sun); background:var(--warnbg); }
+.rxbar{ display:flex; justify-content:space-between; gap:4px; } .rxbar button{ flex:1; border:none; background:var(--tint); border-radius:12px; font-size:26px; padding:8px 0; cursor:pointer; } .rxbar button.on{ background:var(--warnbg); outline:2px solid var(--sun); }
+.trout{ background:var(--tint); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+b.at{ color:var(--sky); } .m.mine .b b.at{ color:var(--sun); }
+a.lp{ display:flex; gap:8px; align-items:center; max-width:min(280px, 70vw); border:1px solid var(--line); background:var(--card); border-radius:12px; padding:6px; color:var(--ink); text-decoration:none; }
+a.lp img{ width:56px; height:56px; object-fit:cover; border-radius:8px; flex:none; } a.lp span{ display:flex; flex-direction:column; min-width:0; font-size:13px; }
+a.lp small{ color:var(--sub); } a.lp b, a.lp em{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } a.lp em{ font-style:normal; color:var(--sub); }
+.m.mine a.lp{ align-self:flex-end; }
+.ment{ max-width:720px; margin:0 auto 6px; display:flex; gap:6px; flex-wrap:wrap; } .ment button{ border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:16px; padding:5px 10px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.dgrid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; } .dgrid img, .dgrid .dv{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:6px; border:none; background:var(--tint); font-size:26px; cursor:pointer; }
+label.ck{ display:flex !important; flex-direction:row !important; gap:8px; align-items:center; font-weight:700; } label.ck input{ width:22px !important; height:22px; flex:none; margin:0; }
 </style>
 <script src="dantok_i18n.js?v=20261123c"></script>
 </head>
@@ -138,6 +164,7 @@ body{ display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
   <button type="button" id="bMenu" aria-label="방 메뉴">☰</button>
 </header>
 <div class="notice" id="notice" hidden><b>📢</b><span id="noticeT"></span></div>
+<div class="pins" id="pins" hidden></div>
 <div class="state" id="state" hidden></div>
 <div class="yt" id="yt" hidden></div>
 <div class="strip" id="ytStrip" hidden>📺 같이 보는 영상 다시 열기</div>
@@ -146,6 +173,7 @@ body{ display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
 <div class="cmp" id="cmp">
   <div class="ctx" id="ctx" hidden><span id="ctxT"></span><button type="button" id="ctxX" aria-label="취소">✕</button></div>
   <div class="emo" id="emo" hidden></div>
+  <div class="ment" id="ment" hidden></div>
   <div class="rec" id="rec" hidden><span class="dot"></span><b id="recT">녹음 중 0:00</b><button class="btn g" type="button" id="recX" style="padding:10px 14px">취소</button><button class="btn" type="button" id="recGo" style="padding:10px 14px">보내기</button></div>
   <div class="in" id="cin">
     <button class="cbtn plus" type="button" id="bPlus" aria-label="사진 · 파일 · 음성 보내기">＋</button>
@@ -185,7 +213,7 @@ async function loadRoom(){
   $('state').hidden = !st; $('state').textContent = st;
   $('txt').disabled = !R.live; $('bPlus').disabled = !R.live; $('bTtl').disabled = !R.live;
   $('txt').placeholder = !R.live ? '지금은 쓸 수 없어요' : TTL ? '⏳ 사라지는 메시지' : '메시지';
-  paintYt(); paintMusic();
+  paintYt(); paintMusic(); DTX.pins();
   return true;
 }
 var typingT = null;
@@ -206,7 +234,7 @@ function ytId(t){
   var l = String(t).match(/youtube\.com\/(?:playlist|watch)\?(?:[^ ]*&)?list=([A-Za-z0-9_-]{10,64})/);
   return l ? 'L:' + l[1] : null;
 }
-function textHtml(s){ return esc(s).replace(LINK, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); }
+function textHtml(s){ return DTX.at(esc(s).replace(LINK, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; })); }
 function unreadOf(id){ var n = 0; for (var i = 0; i < READS.length; i++) if (READS[i] < id) n++; return n; }
 function kindWord(k){ return k === 'photo' ? '📷 사진' : k === 'video' ? '🎬 동영상' : k === 'audio' ? '🎵 음원' : k === 'voice' ? '🎤 음성 메시지' : k === 'file' ? '📎 파일' : ''; }
 function quote(q){ if (!q) return ''; return '<span class="q" data-jump="' + q.id + '"><b>' + esc(q.nick || '') + '</b> ' + esc(q.body != null ? q.body : (kindWord(q.kind) || '지워진 글')) + '</span>'; }
@@ -217,6 +245,7 @@ function bubble(g, group){
   var q = quote(g.reply);
   if (group) return '<div class="b media" data-id="' + g.id + '"><div class="tiles n' + Math.min(group.length, 4) + '">' + group.slice(0, 9).map(function(x){ return '<img alt="사진" loading="lazy" data-path="' + esc(x.path) + '" data-mid="' + x.id + '"' + src(x.path) + '>'; }).join('') + '</div>' + (group.length > 9 ? '<div style="font-size:12.5px;padding:4px 6px;opacity:.75">사진 ' + group.length + '장 · 눌러서 모두 보기</div>' : '') + '</div>';
   if (g.kind === 'text') return '<div class="b" data-id="' + g.id + '">' + q + textHtml(g.body) + '</div>';
+  var cd = DTX.card(g); if (cd) return cd;   /* 🔴 2026-12-04 투표 · 일정 · 회비 · 제비뽑기 */
   if (g.kind === 'photo') return '<div class="b media" data-id="' + g.id + '">' + q + '<img alt="사진" loading="lazy" data-path="' + esc(g.path) + '" data-mid="' + g.id + '"' + src(g.path) + ' style="min-width:120px;min-height:90px"></div>';
   if (g.kind === 'video') return '<div class="b media" data-id="' + g.id + '">' + q + '<video controls playsinline preload="metadata" data-path="' + esc(g.path) + '"' + src(g.path) + '></video></div>';
   if (g.kind === 'voice') return '<div class="b media" data-id="' + g.id + '">' + q + '<div class="voice"><b>🎤 음성 메시지 ' + mmss(g.secs) + '</b><audio controls preload="none" data-path="' + esc(g.path) + '"' + src(g.path) + '></audio></div></div>';
@@ -246,6 +275,7 @@ function render(keep){
     h.push('<div class="m' + (g.mine ? ' mine' : '') + (cont ? ' cont' : '') + '" id="m' + g.id + '">' + (g.mine ? '' : '<span class="avl" data-gal="' + g.uid + '">' + DT.av(g.nick, g.color, 0, g.avatar) + '</span>') +
       '<div class="col">' + (g.mine ? '' : '<span class="who">' + esc(g.nick || '나간 사람') + '</span>') +
       '<div class="ln">' + bubble(g, group) + '<span class="meta">' + (g.star ? '<span>⭐</span>' : '') + (g.exp ? '<span class="ex">⏳ ' + esc(left(g.exp)) + '</span>' : '') + (un > 0 ? '<span class="u">' + un + '</span>' : '') + (g.edited ? '<span>수정됨</span>' : '') + '<span>' + esc(DT.hm(last.t)) + '</span></span></div>' +
+      DTX.under(g) +
       (yv && R && R.live ? '<button class="ytpin" type="button" data-yt="' + esc(yv) + '">📺 위에 띄워 같이 보기</button>' : '') +
       (risky ? '<span class="warn">⚠ 링크 · 계좌번호는 한 번 더 확인하세요. 돈 이야기는 직접 통화로 확인하세요.</span>' : '') + '</div></div>');
     prev = last;
@@ -256,7 +286,7 @@ function render(keep){
   else if (keep === true || atBottom) L.scrollTop = L.scrollHeight;
   else if (keep === 'stay') L.scrollTop = oldTop;
   var m = $('bMore'); if (m) m.onclick = older;
-  signAll();
+  signAll(); DTX.after();
 }
 async function signAll(){
   var need = [];
@@ -338,7 +368,7 @@ function typing(){ var n = Date.now(); if (n - lastTyping > 2000 && ME) { lastTy
 /* ---------- 보내기 ---------- */
 var T = $('txt');
 function grow(){ T.style.height = 'auto'; T.style.height = Math.min(140, T.scrollHeight + 2) + 'px'; $('bSend').disabled = !T.value.trim(); }
-T.addEventListener('input', function(){ grow(); if (T.value) typing(); });
+T.addEventListener('input', function(){ grow(); if (T.value) typing(); DTX.mention(T); });
 T.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } });
 $('bSend').onclick = send;
 async function send(){
@@ -387,7 +417,7 @@ $('bPlus').onclick = function(){
   var s = DT.sheet('<h3>보내기</h3>' +
     '<div class="row"><button class="btn g" type="button" id="pCam">📷 바로 찍기</button><button class="btn g" type="button" id="pMedia">🖼 사진 · 동영상</button></div>' +
     '<div class="row"><button class="btn g" type="button" id="pVoice">🎤 음성 메시지</button><button class="btn g" type="button" id="pAny">📎 음원 · 파일</button></div>' +
-    '<div class="row"><button class="btn g" type="button" id="pMusic">🎵 같이 듣기</button><button class="btn g" type="button" id="pYt">📺 유튜브 같이 보기</button></div>' +
+    '<div class="row"><button class="btn g" type="button" id="pMusic">🎵 같이 듣기</button><button class="btn g" type="button" id="pYt">📺 유튜브 같이 보기</button></div>' + DTX.plusRows() +
     '<p class="hint">사진은 여러 장을 한 번에 고를 수 있어요. 한 번에 100MB까지 보낼 수 있어요.' + (TTL ? ' 지금은 ⏳ ' + TTL_W[TTL] + ' 뒤 사라지게 보내요.' : '') + '</p>');
   $('pCam').onclick = function(){ s.close(); $('fCam').click(); };
   $('pMedia').onclick = function(){ s.close(); $('fMedia').click(); };
@@ -395,6 +425,7 @@ $('bPlus').onclick = function(){
   $('pVoice').onclick = function(){ s.close(); record(); };
   $('pMusic').onclick = function(){ s.close(); pickSong(); };
   $('pYt').onclick = function(){ s.close(); askYt(); };
+  DTX.plusWire(s);
 };
 $('fMedia').onchange = async function(){ var fs = Array.from(this.files); this.value = ''; for (var i = 0; i < fs.length && i < 30; i++) await upload(fs[i], i < fs.length - 1); };
 $('fCam').onchange = function(){ var f = this.files[0]; this.value = ''; if (f) upload(f); };
@@ -483,7 +514,7 @@ $('inner').addEventListener('contextmenu', function(e){ var el = e.target.closes
 
 function msgMenu(g){
   var canDel = g.mine || (R && R.owner);
-  var s = DT.sheet('<h3>' + (g.mine ? '내 글' : esc(g.nick || '') + '님의 글') + '</h3>' +
+  var s = DT.sheet('<h3>' + (g.mine ? '내 글' : esc(g.nick || '') + '님의 글') + '</h3>' + DTX.menuTop(g) +
     (R.live ? '<button class="btn g" type="button" id="mRe">↩ 답장</button>' : '') +
     (g.kind === 'text' ? '<button class="btn g" type="button" id="mCopy">📋 복사</button>' : '') +
     (g.mine && g.kind === 'text' && R.live ? '<button class="btn g" type="button" id="mEdit">✏️ 고치기</button>' : '') +
@@ -491,6 +522,7 @@ function msgMenu(g){
     '<button class="btn g" type="button" id="mStar">' + (g.star ? '⭐ 즐겨찾기 빼기' : '⭐ 즐겨찾기') + '</button>' +
     (canDel ? '<button class="btn g" type="button" id="mDel">🗑 지우기</button>' : '') +
     (!g.mine ? '<button class="btn g" type="button" id="mRep">🚩 이 글 신고</button><button class="btn red" type="button" id="mBlk">🚫 ' + esc(g.nick || '') + '님 차단</button>' : ''));
+  DTX.menuWire(g, s);
   if ($('mRe')) $('mRe').onclick = function(){ s.close(); editing = null; replyTo = g; setCtx('↩ <b>' + esc(g.nick || '') + '</b>에게 답장: ' + esc(g.kind === 'text' ? g.body : kindWord(g.kind))); T.focus(); };
   if ($('mCopy')) $('mCopy').onclick = function(){ DT.copy(g.body); s.close(); };
   if ($('mEdit')) $('mEdit').onclick = function(){ s.close(); replyTo = null; editing = g; T.value = g.body; grow(); setCtx('✏️ 글 고치는 중'); T.focus(); };
@@ -635,7 +667,7 @@ $('bMenu').onclick = function(){ if (R) menu(); };
 function menu(){
   var link = DT.SITE + '?j=' + R.code, pct = Math.min(100, Math.round(R.used_bytes / R.quota_bytes * 100));
   var mem = R.members.map(function(m){
-    return '<div class="item">' + DT.av(m.nick, m.color, 34, m.avatar) + '<span class="nm">' + esc(m.nick) + (m.role === 'owner' ? ' 👑' : '') + (m.me ? ' <small style="color:var(--sub)">(나)</small>' : '') + '</span>' +
+    return '<div class="item">' + DT.av(m.nick, m.color, 34, m.avatar) + '<span class="nm">' + esc(m.nick) + (m.role === 'owner' ? ' 👑' : m.role === 'admin' ? ' 🛡' : '') + (m.me ? ' <small style="color:var(--sub)">(나)</small>' : '') + '</span>' +
       '<button class="mini" type="button" data-act="gal" data-u="' + m.uid + '">🖼</button>' + (m.me ? '' : '<button class="mini" type="button" data-act="blk" data-u="' + m.uid + '">' + (m.blocked ? '차단 풀기' : '차단') + '</button>' +
         (R.owner ? '<button class="mini" type="button" data-act="own" data-u="' + m.uid + '">방장 넘기기</button><button class="mini red" type="button" data-act="kick" data-u="' + m.uid + '">내보내기</button>' : '<button class="mini" type="button" data-act="rep" data-u="' + m.uid + '">신고</button>')) + '</div>';
   }).join('');
@@ -644,7 +676,7 @@ function menu(){
     '<span class="sec">초대하기</span><div class="codebig">' + esc(R.code) + '</div>' +
     '<div class="row"><button class="btn sun" type="button" id="iShare">링크 보내기</button><button class="btn g" type="button" id="iQr">QR 보기</button></div>' +
     '<p class="hint">초대받은 사람은 전화번호 없이 코드나 링크로 들어와요. 공기계도 와이파이만 있으면 돼요.</p><div id="qr" hidden></div>' +
-    '<div class="row"><button class="btn g" type="button" id="iStars">⭐ 즐겨찾기</button><a class="btn g" href="help.html">❓ 이용 안내</a></div>' +
+    '<div class="row"><button class="btn g" type="button" id="iStars">⭐ 즐겨찾기</button><a class="btn g" href="help.html">❓ 이용 안내</a></div>' + DTX.menuRows() +
     (R.owner ? '<span class="sec">방장 설정</span>' +
       '<label>방 이름<input id="oName" maxlength="30"></label><label>공지 (위에 늘 보여요)<textarea id="oNotice" maxlength="200" rows="2" placeholder="예) 이번 모임은 토요일 6시 · 회비 2만 원"></textarea></label>' +
       '<label>끝나는 날 (선택)<input id="oEnd" type="date"></label>' +
@@ -670,6 +702,7 @@ function menu(){
   $('iShare').onclick = function(){ DT.share('단톡방 초대', '「' + R.name + '」 단톡방에 초대해요. 전화번호 없이 들어와요. 초대 코드 ' + R.code, link); };
   $('iQr').onclick = function(){ var q = $('qr'); q.hidden = !q.hidden; if (!q.hidden && !q.firstChild) { try { new QRCode(q, { text: link, width: 200, height: 200 }); } catch (e) { q.textContent = link; } } };
   $('iStars').onclick = function(){ s.close(); stars(); };
+  DTX.menuWire2(s);
   if ($('pRoom')) $('pRoom').onclick = function(){ s.close(); DT.planSheet('📅 방 이용 기간 늘리기', '지금 ' + (R.live ? new Date(R.until).toLocaleDateString('ko-KR') + '까지예요. 사면 그 날짜에서 1년이 더해지고, 기본 저장 공간 3GB도 그대로 따라와요.' : '이용 기간이 끝났어요. 사면 오늘부터 1년 동안 다시 써요.'), ['dantok_room_1y'], ROOM, function(){ loadRoom(); newer(); ping('room'); }); };
   if ($('pStore')) $('pStore').onclick = function(){ s.close(); DT.planSheet('💾 방 저장 공간 늘리기', '지금 ' + DT.size(R.used_bytes) + ' / ' + DT.size(R.quota_bytes) + ' 쓰고 있어요. 사면 1년 동안 10GB가 더해져요. 공간만 늘고 방 이용 기간은 늘지 않으니, 기간은 「1년 연장」으로 늘려 주세요. 갤러리는 각자 따로라 이 공간을 쓰지 않아요.', ['dantok_room_10g'], ROOM, function(){ loadRoom(); }); };
   if ($('bClaim')) $('bClaim').onclick = twice('한 번 더 누르면 신청해요 (방에 알림이 떠요)', async function(){ var r = await DT.rpc('dt_claim', { p_room: ROOM }); s.close(); if (!r.ok) return DT.toast(DT.errText(r.error)); DT.toast('방장 맡기를 신청했어요. 7일 뒤에 방장이 돼요.'); await loadRoom(); newer(); ping('room'); });
@@ -744,6 +777,7 @@ function square(file, n){
 }
 
 /* ---------- 시작 ---------- */
+DTX.init({ room: function(){ return ROOM; }, R: function(){ return R; }, msgs: function(){ return MSGS; }, reload: reloadShown, newer: newer, ping: ping, after: after, loadRoom: loadRoom, jump: jumpTo, sign: signAll });
 (async function(){
   try { if (await loadRoom()) { await first(); listen(); startPoll(); keepAsk(); } }
   catch (e) { $('inner').innerHTML = '<p class="sys">' + esc(DT.errText(e)) + '</p>'; }

@@ -6,6 +6,7 @@
   var KEY0 = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y';
   var sb = window.supabase.createClient(URL0, KEY0, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'dantok-auth' } });
   var ERR = {
+    need_answer: '방장이 정한 질문에 답해 주세요.', pending: '들어오기 신청을 보냈어요. 방장 · 부방장이 받아 주면 들어갈 수 있어요.',
     login: '연결을 다시 시도해 주세요.', no_name: '방 이름을 적어 주세요.', no_nick: '별명을 적어 주세요.', too_many_rooms: '한 사람이 방을 5개까지 만들 수 있어요.',
     bad_date: '끝나는 날은 오늘 이후로 골라 주세요.', no_room: '이 코드의 방이 없어요. 코드를 다시 확인해 주세요.', kicked: '방장이 내보낸 방이라 다시 들어갈 수 없어요.',
     blocked: '운영 규칙 때문에 멈춘 방이에요.', full: '방이 꽉 찼어요. 방장에게 말씀해 주세요.', not_member: '이 방 사람이 아니에요.',
