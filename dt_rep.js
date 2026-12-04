@@ -137,10 +137,10 @@ function treaty(){
   var s = DT.sheet(y
     ? '<h3>🗣 야자타임공화국 입국 — 뒤끝 금지 조약</h3><p>여기서는 나이 · 직급 · 학년 상관없이 <b>모두 반말</b>이야.</p>' +
       '<p class="hint">① 이 방에서 들은 반말로 밖에서 뒤끝 없기<br>② 반말은 OK, 욕 · 비하는 NO<br>③ 존댓말은 방장이 정한 「존댓말 타임」에만 — 다른 때 쓰면 🏷 딱지!<br>④ 불편하면 언제든 나가기 · 신고 · 차단</p>' +
-      '<button class="btn sun" type="button" id="trOk">조약에 서명할게 ✍</button>'
+      '<button class="btn sun" type="button" id="trOk">조약에 서명할게 ✍</button><a class="btn g" href="yaja/guide.html" style="text-decoration:none">📘 예시로 먼저 보기</a>'
     : '<h3>👑 BOSS공화국 입국 안내</h3><p>이 방은 <b>보스 맘대로</b>예요. 국호 · 직책 · 포고령 · 말투까지 보스가 정해요.</p>' +
       '<p class="hint">① 보스가 마음에 안 들면 누구나 <b>탄핵안</b>을 낼 수 있어요 (국민 과반 찬성이면 발의자가 새 보스)<br>② 망명(나가기) · 신고 · 차단은 보스도 막을 수 없어요<br>③ 실제 정치인 · 정당 · 나라 이름은 쓸 수 없어요</p>' +
-      '<button class="btn sun" type="button" id="trOk">입국하기</button>');
+      '<button class="btn sun" type="button" id="trOk">입국하기</button><a class="btn g" href="boss/guide.html" style="text-decoration:none">📘 예시로 먼저 보기</a>');
   $('trOk').onclick = function(){ try { localStorage.setItem(key, '1'); } catch (e) {} s.close(); };
 }
 
@@ -282,7 +282,8 @@ X.menuRows = function(){
   if (!k) return h;
   return '<span class="sec">' + (k === 'yaja' ? '🗣 야자타임공화국' : '👑 BOSS공화국') + '</span>' +
     '<div class="row">' + (k === 'boss' ? '<button class="btn g" type="button" id="rpNat">🏛 우리 나라</button>' : '') + '<button class="btn g" type="button" id="rpBoard">🏷 적발판</button>' +
-    (canWin() ? '<button class="btn g" type="button" id="rpWin">⏱ ' + (k === 'yaja' ? '존댓말 타임' : '말투 명령') + '</button>' : '') + '</div>' + h;
+    (canWin() ? '<button class="btn g" type="button" id="rpWin">⏱ ' + (k === 'yaja' ? '존댓말 타임' : '말투 명령') + '</button>' : '') + '</div>' +
+    '<a class="btn g" href="' + k + '/guide.html" style="text-decoration:none">📘 ' + (k === 'yaja' ? '야자타임공화국' : 'BOSS공화국') + ' 이용 안내 (예시)</a>' + h;
 };
 X.menuWire2 = function(s){
   _wire(s);
