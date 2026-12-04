@@ -19,6 +19,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="dt.js?v=20261204a"></script>
 <script src="dt_plus.js?v=20261204a"></script>
+<script src="dt_rep.js?v=20261204a"></script>
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
 <script src="dt_pay.js?v=20261117e"></script>
@@ -665,7 +666,7 @@ async function pickSong(){
 /* ---------- 방 메뉴 ---------- */
 $('bMenu').onclick = function(){ if (R) menu(); };
 function menu(){
-  var link = DT.SITE + '?j=' + R.code, pct = Math.min(100, Math.round(R.used_bytes / R.quota_bytes * 100));
+  var link = DT.SITE + (R.kind === 'yaja' ? 'yaja/' : R.kind === 'boss' ? 'boss/' : '') + '?j=' + R.code, pct = Math.min(100, Math.round(R.used_bytes / R.quota_bytes * 100));
   var mem = R.members.map(function(m){
     return '<div class="item">' + DT.av(m.nick, m.color, 34, m.avatar) + '<span class="nm">' + esc(m.nick) + (m.role === 'owner' ? ' 👑' : m.role === 'admin' ? ' 🛡' : '') + (m.me ? ' <small style="color:var(--sub)">(나)</small>' : '') + '</span>' +
       '<button class="mini" type="button" data-act="gal" data-u="' + m.uid + '">🖼</button>' + (m.me ? '' : '<button class="mini" type="button" data-act="blk" data-u="' + m.uid + '">' + (m.blocked ? '차단 풀기' : '차단') + '</button>' +

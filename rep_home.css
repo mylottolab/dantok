@@ -1,0 +1,23 @@
+/* 공화국 앱 첫 화면 공통 (yaja · boss) — 색은 각 페이지가 --rp · --rp2 · --rpbg 로 정함 */
+body{ background:var(--bg); }
+.hero{ position:relative; overflow:hidden; border-radius:22px; padding:24px 20px 20px; display:flex; flex-direction:column; gap:6px; background:var(--rpbg); color:var(--rpink); }
+.hero .ttl{ font-family:var(--rpfont); font-size:clamp(32px, 9vw, 44px); line-height:1.05; letter-spacing:-.01em; margin:0; text-wrap:balance; }
+.hero .sub{ font-weight:800; font-size:15px; opacity:.85; letter-spacing:.06em; }
+.hero p{ margin:6px 0 0; font-size:15.5px; line-height:1.55; max-width:30em; }
+.rules{ display:grid; gap:8px; }
+.rules div{ display:flex; gap:10px; align-items:flex-start; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:11px 13px; font-size:14.5px; color:var(--sub); }
+.rules b{ display:block; color:var(--ink); font-size:15.5px; } .rules .e{ font-size:22px; line-height:1.2; flex:none; }
+.rm{ display:flex; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); min-width:0; }
+.rm:last-child{ border-bottom:none; } .rm.off{ opacity:.55; }
+.rm .ic{ flex:none; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:22px; background:var(--rpsoft); }
+.rm .mid{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.rm b{ font-size:16.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .rm b small{ color:var(--sub); font-weight:600; font-size:13px; }
+.rm .pv{ color:var(--sub); font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rm .rt{ flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:4px; font-size:12px; color:var(--sub); }
+.empty{ color:var(--sub); text-align:center; padding:14px 0; margin:0; }
+.btn.sun{ background:var(--rp); color:var(--rpon); }
+.btn.main2{ background:var(--rp2); color:var(--rp2on); }
+.joincard{ border:2px solid var(--rp); }
+.code{ text-transform:uppercase; letter-spacing:4px; font-weight:900; text-align:center; font-size:22px; }
+.foot{ font-size:12px; color:var(--sub); text-align:center; line-height:1.7; margin:4px 0 0; } .foot a{ color:var(--sub); }
+.linkbtn{ background:none; border:0; color:var(--sub); font:inherit; font-size:13.5px; text-decoration:underline; cursor:pointer; padding:6px; align-self:center; }
