@@ -137,14 +137,18 @@ function popSheet(){
     '<span class="sec">종류</span><div class="chips" id="pK"><button type="button" data-k="info" class="on">📣 안내</button><button type="button" data-k="sad">🎗 경조사 · 부고</button><button type="button" data-k="joy">🎉 축하</button></div>' +
     '<label>내용 (120자)<textarea id="pB" maxlength="120" rows="3" placeholder="예) 김OO 회원 부친상 — ○○병원 장례식장 3호실, 발인 12월 7일"></textarea></label>' +
     '<span class="sec">보이는 기간</span><div class="chips" id="pDays"><button type="button" data-d="1">1일</button><button type="button" data-d="3" class="on">3일</button><button type="button" data-d="7">7일</button><button type="button" data-d="14">14일</button></div>' +
+    '<label style="flex-direction:row;align-items:center;gap:8px"><input id="pPush" type="checkbox" style="width:auto"> 📲 방 사람들 휴대폰에도 알림 보내기</label>' +
+    '<p class="hint">켜면 알림을 끈 사람을 빼고 모두에게 휴대폰 알림이 가요. 부고처럼 바로 알려야 할 때 쓰세요.</p>' +
     '<button class="btn sun" type="button" id="pGo">📣 올리기</button>');
   var days = 3;
   function chips(id, attr, set){ s.el.querySelectorAll('#' + id + ' button').forEach(function(b){ b.onclick = function(){ s.el.querySelectorAll('#' + id + ' button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); set(b.getAttribute(attr)); }; }); }
   chips('pK', 'data-k', function(v){ kind = v; });
   chips('pDays', 'data-d', function(v){ days = +v; });
   $('pGo').onclick = async function(){
-    var r = await DT.rpc('dt_popup_add', { p_room: ROOM(), p_body: $('pB').value, p_kind: kind, p_days: days });
+    var push = $('pPush').checked;
+    var r = await DT.rpc('dt_popup_add', { p_room: ROOM(), p_body: $('pB').value, p_kind: kind, p_days: days, p_push: push });
     if (!r.ok) { DT.toast(DT.errText(r.error)); return; }
+    if (push && r.msg) { DT.sb.functions.invoke('dantok-notify', { body: { msg: r.msg } }).catch(function(){}); DT.toast('알림 팝업을 올리고 휴대폰 알림도 보냈어요.'); }
     s.close(); var o = off(); o.all = false; setOff(o); await H.loadRoom(); H.newer();
   };
 }
