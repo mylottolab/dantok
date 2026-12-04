@@ -30,7 +30,9 @@
     onDone = done || null;
     if (window.ACStore && ACStore.oldApp && ACStore.oldApp()) return DT.toast('앱을 최신으로 업데이트한 뒤 다시 눌러 주세요.');
     await DT.ready();
-    if (window.ACStore && ACStore.inApp()) { ACStore.onDone = finish; await ACStore.buy(sku, { usageKind: 'dantok', usageTargetId: target || null }); return; }
+    /* 2026-12-04 야자타임공화국 · BOSS공화국 앱: 스토어 상품 번호만 yaja_ · boss_ 로 (값 · 내용은 단톡방과 같음). 앱이 DT_STORE_PREFIX 를 알려 줌 */
+    var pre = String(window.DT_STORE_PREFIX || '');
+    if (window.ACStore && ACStore.inApp()) { ACStore.onDone = finish; await ACStore.buy(/^(yaja|boss)$/.test(pre) ? sku.replace(/^dantok_/, pre + '_') : sku, { usageKind: 'dantok', usageTargetId: target || null }); return; }
     if (!window.ACWeb) return DT.toast('결제 창을 열지 못했어요. 새로 고친 뒤 다시 눌러 주세요.');
     try { localStorage.setItem(BACK, location.href); } catch (e) {}
     await ACWeb.inicis(DT.sb, sku, { usageKind: 'dantok', usageTargetId: target || null }, { buyername: '단톡방 회원', buyertel: '', buyeremail: '' });
