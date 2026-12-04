@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="dt.css?v=20261117d">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="dt.js?v=20261204a"></script>
+<script src="dt.js?v=20261205a"></script>
 <script src="dt_plus.js?v=20261204a"></script>
 <script src="dt_rep.js?v=20261205a"></script>
 <script src="dt_dday.js?v=20261205b"></script>
@@ -701,7 +701,12 @@ function menu(){
   $('meAv').onclick = function(){ s.close(); avatarSheet(); };
   $('meGal').onclick = function(){ gal(R.me_id); };
   signAll();
-  $('iShare').onclick = function(){ DT.share('단톡방 초대', '「' + R.name + '」 단톡방에 초대해요. 전화번호 없이 들어와요. 초대 코드 ' + R.code, link); };
+  $('iShare').onclick = function(){
+    var t = R.kind === 'yaja' ? ['야자타임공화국 초대', '「' + R.name + '」 야자타임공화국에 초대해! 🗣 여기선 나이 · 직급 없이 모두 반말. 전화번호 없이 별명으로 들어와. 초대 코드 ' + R.code]
+          : R.kind === 'boss' ? ['BOSS공화국 초대', '「' + R.name + '」 BOSS공화국에 초대합니다 👑 이 방은 보스 맘대로! 전화번호 없이 별명으로 입국하세요. 초대 코드 ' + R.code]
+          : ['단톡방 초대', '「' + R.name + '」 단톡방에 초대해요. 전화번호 없이 들어와요. 초대 코드 ' + R.code];
+    DT.share(t[0], t[1], link);
+  };
   $('iQr').onclick = function(){ var q = $('qr'); q.hidden = !q.hidden; if (!q.hidden && !q.firstChild) { try { new QRCode(q, { text: link, width: 200, height: 200 }); } catch (e) { q.textContent = link; } } };
   $('iStars').onclick = function(){ s.close(); stars(); };
   DTX.menuWire2(s);

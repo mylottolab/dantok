@@ -68,9 +68,56 @@
     try { await navigator.clipboard.writeText(text); toast('복사했어요.'); }
     catch (e) { var i = document.createElement('textarea'); i.value = text; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); toast('복사했어요.'); } catch (x) { toast(text); } i.remove(); }
   }
+  /* 📤 2026-12-05 보내기 창: 카카오톡 · 문자 · 밴드 · 라인 · 텔레그램 · 메일 · 페이스북 · X · 복사 · 휴대폰 공유
+     앱(웹보기)에서는 휴대폰 공유창이 안 뜨는 경우가 많아 직접 고르게 합니다.
+     카카오톡: KAKAO_JS_KEY(카카오 개발자 「JavaScript 키」 · 공개값)가 있으면 카카오 공유 카드, 없으면 글을 복사하고 카카오톡을 엽니다. */
+  var KAKAO_JS_KEY = '';
+  function kakaoReady(){
+    return new Promise(function(ok){
+      if (!KAKAO_JS_KEY) return ok(false);
+      if (window.Kakao && Kakao.isInitialized && Kakao.isInitialized()) return ok(true);
+      var sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js'; sc.crossOrigin = 'anonymous';
+      sc.onload = function(){ try { Kakao.init(KAKAO_JS_KEY); ok(true); } catch (e) { ok(false); } };
+      sc.onerror = function(){ ok(false); }; document.head.appendChild(sc);
+    });
+  }
+  function openOut(u){ var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   async function share(title, text, url){
-    try { if (navigator.share) { await navigator.share({ title: title, text: text, url: url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    copy(text + ' ' + url);
+    var all = text + '\n' + url, E = encodeURIComponent;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    var canNative = !!(window.AliasNative && AliasNative.share) || !!navigator.share;
+    var B = [
+      ['kakao', '💬', '카카오톡'], ['sms', '✉️', '문자'], ['band', '🟢', '밴드'], ['line', '🟩', '라인'],
+      ['tg', '✈️', '텔레그램'], ['mail', '📧', '메일'], ['fb', '📘', '페이스북'], ['x', '✖️', 'X'],
+      ['copy', '📋', '복사']
+    ];
+    if (canNative) B.push(['more', '📤', '더 보기']);
+    var s = sheet('<h3>📤 ' + esc(title) + '</h3><p class="hint" style="white-space:pre-wrap">' + esc(all) + '</p>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' + B.map(function(b){
+        return '<button type="button" data-sh="' + b[0] + '" style="border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 2px;font:inherit;font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer"><span style="font-size:24px">' + b[1] + '</span>' + b[2] + '</button>';
+      }).join('') + '</div>');
+    s.el.querySelectorAll('[data-sh]').forEach(function(btn){ btn.onclick = async function(){
+      var k = btn.getAttribute('data-sh');
+      if (k === 'kakao') {
+        if (await kakaoReady()) {
+          try { Kakao.Share.sendDefault({ objectType: 'text', text: text, link: { mobileWebUrl: url, webUrl: url }, buttonTitle: '들어가기' }); s.close(); return; } catch (e) {}
+        }
+        await copy(all); toast('글을 복사했어요. 카카오톡에서 붙여 넣어 보내 주세요.');
+        setTimeout(function(){ location.href = 'kakaotalk://launch'; }, 600); s.close(); return;
+      }
+      if (k === 'sms') { location.href = 'sms:' + (ios ? '&' : '?') + 'body=' + E(all); s.close(); return; }
+      if (k === 'band') return openOut('https://band.us/plugin/share?body=' + E(all) + '&route=' + E(url));
+      if (k === 'line') return openOut('https://line.me/R/share?text=' + E(all));
+      if (k === 'tg') return openOut('https://t.me/share/url?url=' + E(url) + '&text=' + E(text));
+      if (k === 'mail') { location.href = 'mailto:?subject=' + E(title) + '&body=' + E(all); s.close(); return; }
+      if (k === 'fb') return openOut('https://www.facebook.com/sharer/sharer.php?u=' + E(url));
+      if (k === 'x') return openOut('https://twitter.com/intent/tweet?text=' + E(text) + '&url=' + E(url));
+      if (k === 'copy') { copy(all); s.close(); return; }
+      if (k === 'more') {
+        if (window.AliasNative && AliasNative.share) { AliasNative.share(title, all, url); s.close(); return; }
+        try { await navigator.share({ title: title, text: text, url: url }); s.close(); } catch (e) { if (!e || e.name !== 'AbortError') copy(all); }
+      }
+    }; });
   }
   /* 🎵 같이 듣기: 회사가 고른 곡은 부름 서버(gallery_music · 공개 보관함 alias-music)에 있습니다. 읽기만 합니다. */
   var BU_URL = 'https://azredlrnvsssfjytaotb.supabase.co';
