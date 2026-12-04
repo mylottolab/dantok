@@ -15,6 +15,10 @@ X.init = function(h){ H = h; _init(h); };
 function R(){ return H && H.R(); }
 function ROOM(){ return H.room(); }
 function K(){ var r = R(); return r && (r.kind === 'yaja' || r.kind === 'boss') ? r.kind : null; }
+/* 2026-12-05 단톡방 방도 말투 타임(야자타임 · 존댓말 타임)을 쓸 수 있어요 */
+function KD(){ var r = R(); return r ? (r.kind || 'dantok') : null; }
+function TALKS(){ return KD() === 'yaja' ? ['free', 'jon'] : ['ban', 'jon']; }
+function TW(t){ return t === 'jon' ? '🎩 존댓말 타임' : t === 'free' ? '🙂 평소 말투 타임' : '🗣 야자타임'; }
 async function call(fn, args){ var r = await DT.rpc(fn, args); if (!r.ok) { DT.toast(DT.errText(r.error)); return null; } return r; }
 async function refresh(){ await H.loadRoom(); H.newer(); H.ping('room'); }
 
@@ -46,52 +50,70 @@ css.textContent =
   '.nat{ display:flex; gap:12px; align-items:center; } .nat .flag{ width:64px; height:42px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; box-shadow:0 0 0 1px rgba(0,0,0,.15) inset; }' +
   '.nat b{ font-size:19px; display:block; } .nat small{ color:var(--sub); font-size:13px; }' +
   '.gz{ border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:3px; } .gz small{ color:var(--sub); } .gz b{ font-size:15px; }' +
+  /* 2026-12-05 말투에 따라 대화 바탕색: 무조건 반말(분홍빛) · 무조건 존댓말(남보랏빛) · 평소대로(그대로) */
+  ':root{ --tk-ban:#FFE9E3; --tk-jon:#E8EBFA; --tk-banline:#F6C9BE; --tk-jonline:#C9CFF2; }' +
+  '@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --tk-ban:#2B1A17; --tk-jon:#191C33; --tk-banline:#4A2A24; --tk-jonline:#2C3160; } }' +
+  ':root[data-theme="dark"]{ --tk-ban:#2B1A17; --tk-jon:#191C33; --tk-banline:#4A2A24; --tk-jonline:#2C3160; }' +
+  'body.tk-ban #list{ background:var(--tk-ban); transition:background .6s; } body.tk-jon #list{ background:var(--tk-jon); transition:background .6s; }' +
+  'body.tk-ban .rep{ border-bottom-color:var(--tk-banline); } body.tk-jon .rep{ border-bottom-color:var(--tk-jonline); }' +
   '.imp{ border:2px solid var(--red); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; } .imp .bar{ height:10px; background:var(--tint); border-radius:6px; overflow:hidden; } .imp .bar i{ display:block; height:100%; background:var(--red); }';
 document.head.appendChild(css);
 
 /* ── 말투 알아보기 (서버 _yj_style 과 같은 규칙) ─────────────── */
 var JON_W = ['네', '넵', '넹', '예', '아니요', '아뇨', '감사', '죄송'], BAN_W = ['응', '어', '엉', '웅', '그래', '아니', '야', '오케이', '고마워', '미안'];
 var YO_NOUN = /^(불?필요|중요|주요|수요|소요|강요|민요|동요|요요|토요|일요|월요|화요|목요|금요)$/;
-var JON_E = /(요|니다|니까|세요|셔요|십시오|십쇼|시죠|죠|습니까|용|여)$/, BAN_E = /(어|아|야|지|냐|니|자|해|라|래|거든|잖아|군|구나|네|다|돼|게|걸|까|대|데|워|줘|봐|와|둬|져|쳐|겠어|했어|싶어|을걸)$/;
+var JON_E = /(요|니다|니까|세요|셔요|십시오|십쇼|시죠|죠|습니까)$/, BAN_E = /(어|아|야|여|지|냐|니|자|해|라|래|거든|잖아|군|구나|네|다|돼|게|걸|까|대|데|워|줘|봐|와|둬|져|쳐|겠어|했어|싶어|을걸)$/;
+function word1(w){
+  if (!/[가-힣]$/.test(w)) return null;
+  if (JON_W.indexOf(w) >= 0) return 'jon';
+  if (BAN_W.indexOf(w) >= 0) return 'ban';
+  if (YO_NOUN.test(w)) return null;
+  if (w.length >= 2 && JON_E.test(w)) return 'jon';
+  if (w.length >= 2 && BAN_E.test(w)) return 'ban';
+  return null;
+}
+/* 서버 _yj_style 과 같은 규칙: 문장마다 끝 낱말(호칭 「…님」이면 앞 낱말, 끝에서 3낱말까지) */
 function style(p){
   if (!p) return null;
   p = String(p).replace(/https?:\/\/\S+/g, ' ').replace(/@\S+/g, ' ');
   var j = false, b = false;
-  p.split(/[.!?~\n]+|[ㅋㅎㅠㅜ^]{2,}/).forEach(function(s){
+  p.split(/[.!?~,\n]+|[ㅋㅎㅠㅜ^]{2,}/).forEach(function(s){
     s = s.replace(/[^가-힣a-zA-Z0-9 ]+/g, ' ').trim(); if (!s) return;
-    var w = s.replace(/^.* /, ''); if (!/[가-힣]$/.test(w)) return;
-    if (JON_W.indexOf(w) >= 0) { j = true; return; }
-    if (BAN_W.indexOf(w) >= 0) { b = true; return; }
-    if (YO_NOUN.test(w)) return;
-    if (w.length >= 2 && JON_E.test(w)) { j = true; return; }
-    if (w.length >= 2 && BAN_E.test(w)) b = true;
+    var ws = s.split(/\s+/), n = ws.length, c = null;
+    for (var i = n - 1; i >= Math.max(0, n - 3); i--) {
+      if (i === n - 1 && i > 0 && /(님|씨|선배|후배|형|누나|언니|오빠)$/.test(ws[i])) continue;
+      c = word1(ws[i]);
+      if (c || i === n - 1) break;
+    }
+    if (c === 'jon') j = true; else if (c === 'ban') b = true;
   });
   return j && b ? 'mix' : j ? 'jon' : b ? 'ban' : null;
 }
 function rule(){
-  var r = R(); if (!K()) return 'free';
+  var r = R(); if (!r) return 'free';
   var w = r.win, now = Date.now();
   if (w && new Date(w.starts_at) <= now && new Date(w.ends_at) > now) return w.talk;
-  return r.talk || 'free';
+  return K() ? (r.talk || 'free') : 'free';
 }
 function word(t){ return t === 'ban' ? '반말' : t === 'jon' ? '존댓말' : '자유'; }
 function hm(t){ var d = new Date(t), n = new Date(); return (d.toDateString() === n.toDateString() ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + DT.hm(t); }
 function mins(ms){ var m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분'; }
-function canWin(){ var r = R(); return K() === 'yaja' ? !!r.staff : K() === 'boss' && r.owner; }
+function canWin(){ var r = R(); if (!r) return false; return KD() === 'boss' ? !!r.owner : !!r.staff; }
 
 /* ── 말투 띠 ─────────────────────────────────────────── */
 var NAT = null;
 function bar(){
   var box = $('rep');
-  if (!K()) { if (box) box.hidden = true; clearInterval(timer); timer = null; return; }
+  var r0 = R(), ru0 = rule();
+  document.body.classList.toggle('tk-ban', ru0 === 'ban'); document.body.classList.toggle('tk-jon', ru0 === 'jon');
+  if (!r0 || (!K() && !r0.win)) { if (box) box.hidden = true; return; }
   if (!box) { box = document.createElement('div'); box.id = 'rep'; box.className = 'rep'; var hd = document.querySelector('header.hd'); hd.parentNode.insertBefore(box, hd.nextSibling); }
   box.hidden = false;
   var r = R(), now = Date.now(), w = r.win, ru = rule(), on = w && new Date(w.starts_at) <= now && new Date(w.ends_at) > now;
-  var chip = K() === 'yaja'
-    ? (ru === 'jon' ? '🎩 존댓말 타임' : '🗣 반말 구역')
-    : (on ? (ru === 'jon' ? '🎩 존댓말 타임' : '🗣 반말 타임') : '👑 ' + word(ru) + ' 말투');
+  var chip = on ? TW(w.talk)
+    : K() === 'yaja' ? '🗣 반말 구역' : K() === 'boss' ? '👑 ' + word(ru) + ' 말투' : '⏰ 말투 타임 예약';
   var tx = on ? hm(w.ends_at) + '까지 · ' + mins(new Date(w.ends_at) - now) + ' 남음'
-         : w ? '다음 ' + (w.talk === 'jon' ? '존댓말' : '반말') + ' 타임 ' + hm(w.starts_at)
+         : w ? '다음 ' + TW(w.talk) + ' ' + hm(w.starts_at)
          : K() === 'yaja' ? '나이 · 직급 없이 모두 반말' : (ru === 'free' ? '보스 맘대로 정하는 방' : '보스 명령: ' + word(ru) + '로');
   var flag = '';
   if (K() === 'boss' && NAT && NAT.nation) { var f = NAT.nation.flag || {}; flag = '<span class="flag" style="background:' + esc(f.bg || '#C0392B') + ';color:' + esc(f.fg || '#F1C40F') + '">' + esc(EMB[f.emblem] || '★') + '</span>'; }
@@ -102,7 +124,7 @@ function bar(){
   if ($('repWin')) $('repWin').onclick = winSheet;
   if ($('repNat')) $('repNat').onclick = nation;
   if (!timer) timer = setInterval(function(){
-    var r2 = R(); if (!r2 || !K()) return;
+    var r2 = R(); if (!r2 || (!K() && !r2.win)) return;
     var w2 = r2.win, t = Date.now();
     if (w2 && ((new Date(w2.starts_at) <= t && new Date(w2.starts_at) > t - 31000) || new Date(w2.ends_at) <= t)) { H.loadRoom(); return; }
     bar();
@@ -115,6 +137,7 @@ var _pins = X.pins;
 X.pins = function(){
   _pins.apply(this, arguments);
   if (!H) return;
+  if (base === null) base = maxId;
   brand(); bar(); treaty();
   if (K() === 'boss') DT.rpc('br_state', { p_room: ROOM() }).then(function(s){ if (s && s.ok) { NAT = s; bar(); } }, function(){});
 };
@@ -145,9 +168,14 @@ function treaty(){
 }
 
 /* ── 딱지 ───────────────────────────────────────────── */
-var _under = X.under;
+/* 말투 타임 알림 글이 새로 오면 방 정보(지금 규칙)를 다시 읽음 */
+var _under = X.under, maxId = 0, base = null, sysT = null;
 X.under = function(g){
   var h = _under(g);
+  if (g.id > maxId) maxId = g.id;
+  if (base !== null && g.kind === 'system' && /타임/.test(g.body || '') && g.id > base) {
+    base = g.id; clearTimeout(sysT); sysT = setTimeout(function(){ if (H) H.loadRoom(); }, 400);
+  }
   if (!g.deleted && g.meta && g.meta.ddk) h = '<span class="ddk ' + (g.meta.ddk === 'jon' ? 'jon' : 'ban') + '">🏷 ' + (g.meta.ddk === 'jon' ? '존댓말 딱지' : '반말 딱지') + '</span>' + h;
   return h;
 };
@@ -157,10 +185,12 @@ var _mention = X.mention, hintT = null;
 X.mention = function(T){
   _mention(T);
   clearTimeout(hintT); hintT = setTimeout(function(){ hint(T); }, 350);
+  if (!hintW) hintW = setInterval(function(){ var b = $('yjHint'); if (b && !b.hidden && !T.value.trim()) b.hidden = true; }, 800);
 };
+var hintW = null;
 function hint(T){
   var box = $('yjHint');
-  if (!K()) { if (box) box.hidden = true; return; }
+  if (rule() === 'free') { if (box) box.hidden = true; return; }
   if (!box) { box = document.createElement('div'); box.id = 'yjHint'; box.className = 'yjh'; box.hidden = true; var c = $('cmp'); c.insertBefore(box, c.firstChild); }
   var ru = rule(), st = style(T.value), bad = (ru === 'ban' && (st === 'jon' || st === 'mix')) ? 'jon' : (ru === 'jon' && (st === 'ban' || st === 'mix')) ? 'ban' : null;
   if (!bad) { box.hidden = true; return; }
@@ -193,27 +223,29 @@ async function board(){
 
 /* ── 말투 타임 정하기 ─────────────────────────────────── */
 function winSheet(){
-  var r = R(), y = K() === 'yaja', w = r.win, now = Date.now(), on = w && new Date(w.starts_at) <= now;
-  var pickM = 30, pickT = 'jon', pickBase = r.talk;
-  var s = DT.sheet('<h3>⏱ ' + (y ? '존댓말 타임' : '말투 타임') + '</h3>' +
-    (w ? '<div class="gz"><small>' + (on ? '진행 중' : '예약됨') + '</small><b>' + (w.talk === 'jon' ? '🎩 존댓말' : '🗣 반말') + ' 타임 · ' + esc(hm(w.starts_at)) + ' ~ ' + esc(hm(w.ends_at)) + '</b><button class="btn red" type="button" id="wStop">' + (on ? '지금 끝내기' : '예약 취소') + '</button></div>' : '') +
-    (y ? '<p class="hint">정한 시간 동안만 존댓말을 써요. 그 시간에 반말을 쓰면 🏷 반말 딱지, 다른 때 존댓말을 쓰면 🏷 존댓말 딱지가 붙어요.</p>'
-       : '<span class="sec">👑 보스 명령: 평소 말투</span><div class="chips" id="wBase">' + ['free', 'ban', 'jon'].map(function(t){ return '<button type="button" data-b="' + t + '" class="' + (r.talk === t ? 'on' : '') + '">' + word(t) + '</button>'; }).join('') + '</div>' +
-         '<p class="hint">「자유」면 딱지가 안 붙어요. 반말 · 존댓말로 정하면 다른 말투 글에 딱지가 붙어요.</p>' +
-         '<span class="sec">말투 타임에 쓸 말투</span><div class="chips" id="wTalk"><button type="button" data-t="jon" class="on">🎩 존댓말</button><button type="button" data-t="ban">🗣 반말</button></div>') +
+  var r = R(), kd = KD(), w = r.win, now = Date.now(), on = w && new Date(w.starts_at) <= now;
+  var T2 = TALKS(), pickM = 30, pickT = T2[0], pickBase = r.talk;
+  var EXPL = { free: '평소대로 말하기 — 반말 · 존댓말 섞어서 편하게, 딱지 없음 (바탕색 그대로)', jon: '무조건 존댓말하기 — 반말엔 🏷 반말 딱지 (바탕이 남보랏빛)', ban: '무조건 반말하기 — 존댓말엔 🏷 존댓말 딱지 (바탕이 분홍빛)' };
+  var s = DT.sheet('<h3>⏱ 말투 타임</h3>' +
+    (w ? '<div class="gz"><small>' + (on ? '진행 중' : '예약됨') + '</small><b>' + TW(w.talk) + ' · ' + esc(hm(w.starts_at)) + ' ~ ' + esc(hm(w.ends_at)) + '</b><button class="btn red" type="button" id="wStop">' + (on ? '지금 끝내기' : '예약 취소') + '</button></div>' : '') +
+    (kd === 'boss' ? '<span class="sec">👑 보스 명령: 평소 말투</span><div class="chips" id="wBase">' + ['free', 'ban', 'jon'].map(function(t){ return '<button type="button" data-b="' + t + '" class="' + (r.talk === t ? 'on' : '') + '">' + word(t) + '</button>'; }).join('') + '</div>' +
+         '<p class="hint">「자유」면 딱지가 안 붙어요. 반말 · 존댓말로 정하면 다른 말투 글에 딱지가 붙어요.</p>' : '') +
+    '<span class="sec">어떤 타임으로</span><div class="chips" id="wTalk">' + T2.map(function(t, i){ return '<button type="button" data-t="' + t + '" class="' + (i ? '' : 'on') + '">' + TW(t) + '</button>'; }).join('') + '</div>' +
+    '<p class="hint" id="wExpl">' + EXPL[T2[0]] + '</p>' +
+    (kd === 'yaja' ? '<p class="hint">타임이 끝나면 다시 「반말 구역」으로 돌아가요.</p>' : kd === 'dantok' ? '<p class="hint">타임이 끝나면 다시 평소 단톡방으로 돌아가요. 딱지는 타임 동안에만 붙어요.</p>' : '') +
     '<span class="sec">얼마 동안</span><div class="chips" id="wMin">' + [10, 30, 60, 120].map(function(m){ return '<button type="button" data-m="' + m + '" class="' + (m === 30 ? 'on' : '') + '">' + (m < 60 ? m + '분' : m / 60 + '시간') + '</button>'; }).join('') + '</div>' +
     '<label>시작 (비워 두면 지금 바로)<input type="datetime-local" id="wAt"></label>' +
-    '<button class="btn sun" type="button" id="wGo">' + (y ? '🎩 존댓말 타임 정하기' : '⏱ 말투 타임 정하기') + '</button>');
+    '<button class="btn sun" type="button" id="wGo">⏱ 말투 타임 정하기</button>');
   function chips(id, attr, set){ s.el.querySelectorAll('#' + id + ' button').forEach(function(b){ b.onclick = function(){ s.el.querySelectorAll('#' + id + ' button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); set(b.getAttribute(attr)); }; }); }
   chips('wMin', 'data-m', function(v){ pickM = +v; });
-  if (!y) {
-    chips('wTalk', 'data-t', function(v){ pickT = v; });
+  chips('wTalk', 'data-t', function(v){ pickT = v; $('wExpl').textContent = EXPL[v]; });
+  if (kd === 'boss') {
     chips('wBase', 'data-b', async function(v){ if (v === pickBase) return; pickBase = v; if (await call('yj_set_talk', { p_room: ROOM(), p_talk: v })) { DT.toast('보스 명령을 내렸어요.'); s.close(); refresh(); } });
   }
   if ($('wStop')) $('wStop').onclick = async function(){ if (await call('yj_window_stop', { p_room: ROOM() })) { s.close(); refresh(); } };
   $('wGo').onclick = async function(){
     var at = $('wAt').value ? new Date($('wAt').value).toISOString() : null;
-    if (await call('yj_window_add', { p_room: ROOM(), p_minutes: pickM, p_starts: at, p_talk: y ? null : pickT })) { s.close(); refresh(); }
+    if (await call('yj_window_add', { p_room: ROOM(), p_minutes: pickM, p_starts: at, p_talk: pickT })) { s.close(); refresh(); }
   };
 }
 
@@ -279,10 +311,10 @@ function impeachSheet(){
 var _rows = X.menuRows, _wire = X.menuWire2;
 X.menuRows = function(){
   var k = K(), h = _rows();
-  if (!k) return h;
+  if (!k) return (canWin() ? '<span class="sec">🗣 말투 타임</span><div class="row"><button class="btn g" type="button" id="rpWin">🗣 야자타임 · 🎩 존댓말 타임</button><button class="btn g" type="button" id="rpBoard">🏷 적발판</button></div>' : '') + h;
   return '<span class="sec">' + (k === 'yaja' ? '🗣 야자타임공화국' : '👑 BOSS공화국') + '</span>' +
     '<div class="row">' + (k === 'boss' ? '<button class="btn g" type="button" id="rpNat">🏛 우리 나라</button>' : '') + '<button class="btn g" type="button" id="rpBoard">🏷 적발판</button>' +
-    (canWin() ? '<button class="btn g" type="button" id="rpWin">⏱ ' + (k === 'yaja' ? '존댓말 타임' : '말투 명령') + '</button>' : '') + '</div>' +
+    (canWin() ? '<button class="btn g" type="button" id="rpWin">⏱ ' + (k === 'yaja' ? '말투 타임' : '말투 명령') + '</button>' : '') + '</div>' +
     '<a class="btn g" href="' + k + '/guide.html" style="text-decoration:none">📘 ' + (k === 'yaja' ? '야자타임공화국' : 'BOSS공화국') + ' 이용 안내 (예시)</a>' + h;
 };
 X.menuWire2 = function(s){
