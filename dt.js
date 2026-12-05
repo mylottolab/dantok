@@ -71,7 +71,9 @@
   /* 📤 2026-12-05 보내기 창: 카카오톡 · 문자 · 밴드 · 라인 · 텔레그램 · 메일 · 페이스북 · X · 복사 · 휴대폰 공유
      앱(웹보기)에서는 휴대폰 공유창이 안 뜨는 경우가 많아 직접 고르게 합니다.
      카카오톡: KAKAO_JS_KEY(카카오 개발자 「JavaScript 키」 · 공개값)가 있으면 카카오 공유 카드, 없으면 글을 복사하고 카카오톡을 엽니다. */
-  var KAKAO_JS_KEY = '';
+  /* 카카오 JavaScript 키 (공개값). 야자 · 보스를 따로 등록하면 그 키를, 없으면 단톡방 키를 씁니다. */
+  var KAKAO_KEYS = { dantok: '', yaja: '', boss: '' };
+  var KAKAO_JS_KEY = (function(){ var a = ''; try { a = localStorage.getItem('dt_app') || ''; } catch (e) {} if (/\/yaja\//.test(location.pathname)) a = 'yaja'; else if (/\/boss\//.test(location.pathname)) a = 'boss'; return KAKAO_KEYS[a] || KAKAO_KEYS.dantok; })();
   function kakaoReady(){
     return new Promise(function(ok){
       if (!KAKAO_JS_KEY) return ok(false);
