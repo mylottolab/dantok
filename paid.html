@@ -25,6 +25,13 @@
   try { back = localStorage.getItem('dt_pay_back') || './'; localStorage.removeItem('dt_pay_back'); } catch (e) {}
   if (!/^https:\/\/dantok\.kr\//.test(back) && back !== './') back = './';
   var names = { dantok_room_1y: '방 이용 기간이 1년 늘었어요.', dantok_room_10g: '방 저장 공간이 10GB 늘었어요.', dantok_gal_5g: '내 갤러리가 5GB로 늘었어요. 이제 동영상도 올릴 수 있어요.', dantok_gal_15g: '내 갤러리가 15GB로 늘었어요. 이제 동영상도 올릴 수 있어요.' };
+  /* 🔴 2026-12-07 결제 결과 없이 열리면 「실패」 대신 확인 안내 */
+  if (!q.has('webpaid')) {
+    document.getElementById('ic').textContent = '🔎';
+    document.getElementById('t').textContent = '결제 결과를 아직 받지 못했어요';
+    document.getElementById('m').textContent = '결제를 마치셨다면 잠시 뒤 방이나 내 갤러리에 반영돼요. 돈이 나갔는데 반영되지 않으면 이용 안내의 문의로 알려 주세요.';
+    document.getElementById('go').href = back; return;
+  }
   document.getElementById('ic').textContent = ok ? '🎉' : '😥';
   document.getElementById('t').textContent = ok ? '결제가 끝났어요' : '결제를 마치지 못했어요';
   document.getElementById('m').textContent = ok ? (names[q.get('sku')] || '고맙습니다!') : (q.get('msg') || '다시 시도해 주세요.');

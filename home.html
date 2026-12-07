@@ -12,7 +12,7 @@
      서버는 가림 프로젝트(15_dantok_rooms.sql). 2026-11-17 1단계 문자방. -->
 <link rel="stylesheet" href="dt.css?v=20261117d">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="dt.js?v=20261205d"></script>
+<script src="dt.js?v=20261207a"></script>
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
 <script src="dt_pay.js?v=20261204b"></script>
@@ -48,7 +48,8 @@
 .door .leaf{ width:100%; aspect-ratio:3/4; max-height:190px; border-radius:60px 60px 10px 10px; background:linear-gradient(160deg,var(--navy),var(--sky)); border:4px solid var(--card); outline:2px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:12px 10px; color:#fff; position:relative; }
 .door .leaf::after{ content:""; position:absolute; right:14px; top:55%; width:10px; height:10px; border-radius:50%; background:var(--sun); }
 .door.off .leaf{ background:linear-gradient(160deg,#6B7685,#8A95A3); }
-.door .plate{ background:rgba(255,255,255,.95); color:#15243A; border-radius:8px; padding:4px 10px; font-weight:900; font-size:15px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* 🔴 2026-12-07 방 이름이 「주말 등...」으로 잘리지 않게 두 줄까지 */
+.door .plate{ background:rgba(255,255,255,.95); color:#15243A; border-radius:8px; padding:4px 10px; font-weight:900; font-size:15px; line-height:1.3; max-width:100%; text-align:center; word-break:keep-all; overflow-wrap:anywhere; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .door .sub{ font-size:12.5px; opacity:.9; text-align:center; line-height:1.4; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .door .badge{ position:absolute; top:4px; right:10px; z-index:1; }
 .door .pv{ margin-top:6px; font-size:13px; color:var(--sub); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -60,8 +61,11 @@
 .setup li.done .k{ background:#1F7A4C; color:#fff; } .setup .t{ flex:1; min-width:0; } .setup .t b{ display:block; font-size:15.5px; } .setup .t span{ font-size:13px; color:var(--sub); } .setup li.done .t b{ text-decoration:line-through; color:var(--sub); }
 .setup li .go{ flex:none; align-self:center; border:2px solid var(--sky); color:var(--sky); background:none; border-radius:999px; padding:7px 12px; font:inherit; font-size:13px; font-weight:900; cursor:pointer; white-space:nowrap; }
 .setup .bar{ height:8px; border-radius:4px; background:var(--line); overflow:hidden; } .setup .bar i{ display:block; height:100%; background:#1F7A4C; }
+/* 🔴 2026-12-07 초대 링크로 왔을 때: 초대 카드를 맨 위로 · 업데이트 띠 · 처음 설정 · 빈 「내 방」은 숨김 */
+body.dt-joining .w > .top{ order:-3; } body.dt-joining #join{ order:-2; } body.dt-joining #wnBar, body.dt-joining #setup, body.dt-joining #trybar{ display:none !important; }
 .backold{ background:none; border:0; color:var(--sub); font:inherit; font-size:13px; text-decoration:underline; cursor:pointer; padding:8px; align-self:center; }
 .trybar{ background:var(--tint); border-radius:12px; padding:8px 12px; font-size:12.5px; color:var(--sub); text-align:center; }
+details.more{ border:1px solid var(--line); border-radius:12px; padding:8px 12px; } details.more summary{ cursor:pointer; font-weight:800; color:var(--sub); font-size:14px; } details.more[open] summary{ margin-bottom:8px; } details.more label{ display:flex; flex-direction:column; gap:6px; }
 </style>
 <script src="dantok_i18n.js?v=20261123c"></script>
 </head>
@@ -121,7 +125,7 @@ $('backOld').onclick = function(){ try { localStorage.setItem('dantok_home_mode'
 async function loadRooms(){
   var list;
   try { list = await DT.rpc('dt_my'); } catch (e) { $('rooms').innerHTML = '<p class="err">' + esc(DT.errText(e)) + '</p>'; return; }
-  var joining = !$('join').hidden; $('hero').hidden = !!list.length || joining; $('intro').hidden = list.length > 0 || joining;
+  var joining = !$('join').hidden; $('mine').hidden = joining && !list.length; $('hero').hidden = !!list.length || joining; $('intro').hidden = list.length > 0 || joining;
   $('rooms').innerHTML = list.map(function(r){
     var l = r.last || {}, pv = l.kind === 'system' ? (l.body || '') : l.kind === 'photo' ? '📷 사진' : l.kind === 'video' ? '🎬 동영상' : l.kind === 'audio' ? '🎵 음원' : l.kind === 'voice' ? '🎤 음성 메시지' : l.kind === 'file' ? '📎 파일' : (l.body == null ? '지워진 글' : l.body);
     if (l.nick && l.kind !== 'system') pv = l.nick + ': ' + pv;
@@ -161,9 +165,11 @@ $('bNew').onclick = function(){
     '<label>방 이름<input id="nName" maxlength="30" placeholder="예) 우리 가족 · 산악회 · 3반 학부모"></label>' +
     '<label>이 방에서 쓸 내 별명<input id="nNick" maxlength="16" placeholder="예) 큰딸 · 총무 김"></label>' +
     '<label>끝나는 날 (선택)<input id="nEnd" type="date"></label>' +
-    '<label>👑 방장 자리비움 기간 (일)<input id="nAway" type="number" inputmode="numeric" min="7" max="365" value="60"></label>' +
-    '<p class="hint">방장이 장기간 자리 비울 시 다른 분이 방장이 되도록 합니다. 방장 자리비움이 몇 일간 지속될 때 다른 사람이 「방장 맡기」를 누를 수 있게 할까요? 회원분들과 상의해서 입력하세요. (7~365일, 나중에 방장이 바꿀 수 있어요)</p>' +
     '<p class="hint">여행 · 행사처럼 잠깐 쓰는 방이면 끝나는 날을 정하세요. 그날이 지나면 글을 더 쓸 수 없어요.</p>' +
+    /* 🔴 2026-12-07 「방장 자리비움」은 쉬운 말로 바꾸고 「더 정하기」 안에 접어 둠 (그대로 두면 60일) */
+    '<details class="more"><summary>⚙ 더 정하기 (그대로 두셔도 돼요)</summary>' +
+    '<label>👑 방장이 오래 안 들어오면 — 며칠 뒤에 다른 사람이 방장을 맡을 수 있게 할까요?<input id="nAway" type="number" inputmode="numeric" min="7" max="365" value="60"></label>' +
+    '<p class="hint">방장이 이 날수 동안 방에 한 번도 안 들어오면, 다른 분이 ☰ 메뉴의 「방장 맡기」로 방장이 될 수 있어요. 7~365일, 보통은 60일 그대로 두면 됩니다. 나중에 방장이 바꿀 수 있어요.</p></details>' +
     '<p class="hint">처음 7일 무료예요. 그 뒤에는 방장이나 방 사람 누구나 이용권을 사면 계속 쓸 수 있어요.</p>' +
     '<p class="err" id="nErr" hidden></p><button class="btn sun" id="nGo" type="button">방 만들기</button>');
   $('nNick').value = lastNick();
@@ -192,7 +198,7 @@ $('bCode').onclick = function(){
 };
 
 async function joinCard(code){
-  var box = $('join'); box.hidden = false; $('hero').hidden = true; $('intro').hidden = true; box.innerHTML = '<p>방을 찾는 중…</p>'; window.scrollTo(0, 0);
+  var box = $('join'); box.hidden = false; document.body.classList.add('dt-joining'); $('hero').hidden = true; $('intro').hidden = true; box.innerHTML = '<p>방을 찾는 중…</p>'; window.scrollTo(0, 0);
   var p;
   try { p = await DT.rpc('dt_peek', { p_code: code }); } catch (e) { box.innerHTML = '<p class="err">' + esc(DT.errText(e)) + '</p>'; return; }
   if (!p.ok) { box.innerHTML = '<h2>🔑 초대</h2><p class="err">' + esc(DT.errText(p.error)) + '</p>'; return; }
@@ -217,7 +223,7 @@ loadRooms();
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) loadRooms(); });
 })();
 </script>
-<script src="whatsnew.js?v=20261127a" data-app="dantok" data-after=".w > .top" defer></script>
+<script src="whatsnew.js?v=20261207a" data-app="dantok" data-after=".w > .top" defer></script>
 <script src="weave_interp_entry.js?v=20261129b" charset="utf-8" defer data-url="https://qmwaraittiurkynszjts.supabase.co" data-key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y" data-after="#mine"></script>
 </body>
 </html>

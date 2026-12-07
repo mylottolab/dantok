@@ -47,7 +47,7 @@
   }
   function hm(t){ var d = new Date(t); return (d.getHours() < 12 ? '오전 ' : '오후 ') + ((d.getHours() % 12) || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function day(t){ var d = new Date(t); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'.charAt(d.getDay()) + '요일'; }
-  function size(b){ b = +b || 0; if (!b) return '0MB'; return b >= 1073741824 ? (b / 1073741824).toFixed(1) + 'GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
+  function size(b){ b = +b || 0; if (!b) return '0MB'; return b >= 1073741824 ? (b / 1073741824).toFixed(1).replace(/\.0$/, '') + 'GB' : b >= 1048576 ? (b / 1048576).toFixed(1).replace(/\.0$/, '') + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB'; }
   function sheet(html){
     var bg = document.createElement('div'); bg.className = 'sheet-bg';
     bg.innerHTML = '<div class="sheet" role="dialog">' + html + '</div>';

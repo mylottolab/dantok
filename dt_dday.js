@@ -35,6 +35,11 @@ css.textContent =
   '.pp .tx b{ font-size:15.5px; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere; } .pp .tx small{ color:var(--sub); font-size:12.5px; }' +
   '.pp .x{ flex:none; border:0; background:var(--tint); color:var(--ink); border-radius:10px; padding:6px 10px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }' +
   '.pp .more{ font-size:12px; color:var(--sub); }' +
+  /* 🔴 2026-12-07 한 번 본 팝업은 대화를 가리지 않게 위쪽 얇은 띠로 접기 */
+  '.ppb{ display:flex; align-items:center; gap:8px; padding:6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); background:var(--tint); border-bottom:1px solid var(--line); font-size:13.5px; }' +
+  '.ppb .t{ flex:1; min-width:0; border:0; background:none; color:var(--ink); font:inherit; font-weight:800; text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; padding:2px 0; }' +
+  '.ppb .t small{ color:var(--sub); font-weight:700; margin-left:4px; }' +
+  '.ppb .x{ flex:none; border:0; background:none; color:var(--sub); font-size:15px; padding:2px 6px; cursor:pointer; }' +
   '.mk .item{ display:flex; align-items:center; gap:8px; } .mk .item span{ flex:1; min-width:0; }';
 document.head.appendChild(css);
 
@@ -76,14 +81,33 @@ function strip(){
   }; });
 }
 
-/* 알림 팝업 (한 번에 하나, 닫으면 다음 것) */
-function popup(){
+/* 알림 팝업 (한 번에 하나, 닫으면 다음 것)
+   🔴 2026-12-07 처음 보는 팝업만 떠 있는 카드로 보여 주고, 8초 뒤(또는 대화를 움직이면) 위쪽 얇은 띠로 접어요.
+   이미 본 팝업은 처음부터 얇은 띠로 — 대화 맨 위 글을 가리지 않게. 띠를 누르면 다시 펼쳐지고, ✕ 는 이 휴대폰에서 닫기. */
+function seenKey(){ return 'dt_pop_seen:' + ROOM(); }
+function seen(){ return ls(seenKey()) || []; }
+function markSeen(id){ var a = seen(); if (a.indexOf(id) < 0) { a.push(id); ls(seenKey(), a.slice(-50)); } }
+var _ppT = null;
+function popup(force){
   var old = $('ddPop'); if (old) old.remove();
+  var oldB = $('ddPopBar'); if (oldB) oldB.remove();
+  clearTimeout(_ppT);
   var o = off();
   if (o.all) return;
   var list = (M && M.popups || []).filter(function(p){ return o.p.indexOf(p.id) < 0; });
   if (!list.length) return;
-  var p = list[0], el = document.createElement('div');
+  var p = list[0];
+  function close(){ var o2 = off(); o2.p.push(p.id); setOff(o2); popup(); }
+  if (!force && seen().indexOf(p.id) >= 0) {
+    var bar = document.createElement('div'); bar.id = 'ddPopBar'; bar.className = 'ppb'; bar.setAttribute('role', 'status');
+    bar.innerHTML = '<button class="t" type="button">' + ICON[p.kind] + ' ' + esc(p.body) + (list.length > 1 ? '<small>외 ' + (list.length - 1) + '개</small>' : '') + '</button><button class="x" type="button" aria-label="닫기">✕</button>';
+    var at = $('dday'); if (!at || at.hidden) at = document.querySelector('#rep:not([hidden])') || document.querySelector('header.hd');
+    at.parentNode.insertBefore(bar, at.nextSibling);
+    bar.querySelector('.t').onclick = function(){ popup(true); };
+    bar.querySelector('.x').onclick = close;
+    return;
+  }
+  var el = document.createElement('div');
   el.id = 'ddPop'; el.className = 'pp ' + p.kind; el.setAttribute('role', 'status');
   el.innerHTML = '<span class="ic">' + ICON[p.kind] + '</span><span class="tx"><b>' + esc(p.body) + '</b><small>' + esc(p.by || '방장') + ' · ' + esc(DT.when(p.at)) +
     (list.length > 1 ? ' · <span class="more">알림 ' + list.length + '개</span>' : '') + '</small></span><button class="x" type="button">✕ 닫기</button>';
@@ -91,7 +115,11 @@ function popup(){
   /* 위쪽 띠들(머리 · 말투 띠 · D-day 띠) 바로 아래에 */
   var y = 0; ['header.hd', '#rep', '#dday'].forEach(function(q){ var e = document.querySelector(q); if (e && !e.hidden) y = Math.max(y, e.getBoundingClientRect().bottom); });
   if (y) el.style.top = (y + 8) + 'px';
-  el.querySelector('.x').onclick = function(){ var o2 = off(); o2.p.push(p.id); setOff(o2); el.remove(); setTimeout(popup, 250); };
+  el.querySelector('.x').onclick = close;
+  markSeen(p.id);
+  var fold = function(){ if ($('ddPop') === el) popup(); window.removeEventListener('scroll', fold, true); };
+  _ppT = setTimeout(fold, 8000);
+  setTimeout(function(){ window.addEventListener('scroll', fold, true); }, 1500);
 }
 
 /* ☰ 메뉴 칸 */
@@ -100,7 +128,7 @@ X.menuRows = function(){
   var o = off(), n = (M && M.all_ddays || []).length + (M && M.popups || []).length;
   return '<span class="sec">📅 D-day · 📣 알림 팝업</span>' +
     (staff() ? '<div class="row"><button class="btn g" type="button" id="mkD">📅 D-day 정하기</button><button class="btn g" type="button" id="mkP">📣 알림 팝업 올리기</button></div>' : '') +
-    '<div class="row">' + (n ? '<button class="btn g" type="button" id="mkL">📋 지금 있는 것 (' + n + ')</button>' : '') +
+    '<div class="row">' + (n ? '<button class="btn g" type="button" id="mkL">📋 올린 것 목록 보기 (' + n + ')</button>' : '') +
     '<button class="btn g" type="button" id="mkO">' + (o.all ? '👁 D-day · 팝업 다시 보기' : '🙈 이 방 D-day · 팝업 끄기') + '</button></div>' + _rows();
 };
 X.menuWire2 = function(s){
