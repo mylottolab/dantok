@@ -51,3 +51,5 @@ body{ background:var(--bg); }
 
 /* 🔴 2026-12-07 초대 링크로 왔을 때: 초대 카드 · 내 방(있을 때)만 */
 body.rep-joining .hero, body.rep-joining #intro, body.rep-joining .rules, body.rep-joining .rep-empty, body.rep-joining #dtStore{ display:none !important; }
+/* 🔴 2026-12-07 방 이름 뒤 「3명 · 방장/보스」가 잘리지 않게 다음 줄로 */
+.rm b small{ display:block; margin:1px 0 0; }

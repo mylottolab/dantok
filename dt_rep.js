@@ -57,6 +57,7 @@ css.textContent =
   'body.tk-ban #list{ background:var(--tk-ban); transition:background .6s; } body.tk-jon #list{ background:var(--tk-jon); transition:background .6s; }' +
   'body.tk-ban .rep{ border-bottom-color:var(--tk-banline); } body.tk-jon .rep{ border-bottom-color:var(--tk-jonline); }' +
   /* 🔴 2026-12-07 야자 방 머리 색 (첫 화면과 같은 빨강 · 야간엔 어두운 빨강) */
+  'body.k-boss .hd{ background:#16130D; box-shadow:inset 0 -2px 0 #C9972B; } body.k-boss .hd .t, body.k-boss .hd h1{ color:#F3D27A; }' +
   'body.k-yaja .hd{ background:#D63C33; } :root[data-theme="dark"] body.k-yaja .hd{ background:#7E231D; } @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.k-yaja .hd{ background:#7E231D; } }' +
   '.imp{ border:2px solid var(--red); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; } .imp .bar{ height:10px; background:var(--tint); border-radius:6px; overflow:hidden; } .imp .bar i{ display:block; height:100%; background:var(--red); }';
 document.head.appendChild(css);
@@ -109,6 +110,7 @@ function bar(){
   var r0 = R(), ru0 = rule();
   document.body.classList.toggle('tk-ban', ru0 === 'ban'); document.body.classList.toggle('tk-jon', ru0 === 'jon');
   document.body.classList.toggle('k-yaja', K() === 'yaja');   /* 🔴 2026-12-07 야자 방은 머리도 야자 색 */
+  document.body.classList.toggle('k-boss', K() === 'boss');   /* 🔴 2026-12-07 BOSS 방은 검정 · 금색 */
   if (!r0 || (!K() && !r0.win)) { if (box) box.hidden = true; return; }
   if (!box) { box = document.createElement('div'); box.id = 'rep'; box.className = 'rep'; var hd = document.querySelector('header.hd'); hd.parentNode.insertBefore(box, hd.nextSibling); }
   box.hidden = false;
@@ -125,6 +127,15 @@ function bar(){
     '<button type="button" id="repBoard">🏷 적발판</button>' + (canWin() ? '<button type="button" id="repWin">⏱</button>' : '');
   /* 🔴 2026-12-07 설명이 잘리면(작은 폰 · 단추가 많을 때) 짧은 말로 */
   var txe = box.querySelector('.tx'); if (txe && K() === 'yaja' && !on && !w && txe.scrollWidth > txe.clientWidth + 1) txe.textContent = '모두 반말!';
+  /* 🔴 2026-12-07 그래도 넘치면(작은 폰의 보스: 단추 넷) 설명을 빼고 단추는 아이콘만 */
+  if (txe && txe.textContent && txe.clientWidth < 56) txe.hidden = true;   /* 한두 글자만 남으면 빼기 */
+  if (box.scrollWidth > box.clientWidth + 1) {
+    if (txe) txe.hidden = true;
+    if ($('repNat')) { $('repNat').textContent = '🏛'; $('repNat').title = '나라'; }
+    $('repBoard').textContent = '🏷'; $('repBoard').title = '적발판';
+    box.querySelectorAll('button').forEach(function(b){ b.style.padding = '5px 8px'; });
+    if (txe) { box.style.justifyContent = 'flex-start'; var sp = document.createElement('span'); sp.style.flex = '1'; txe.after(sp); }
+  }
   $('repBoard').onclick = board;
   if ($('repWin')) $('repWin').onclick = winSheet;
   if ($('repNat')) $('repNat').onclick = nation;
@@ -231,7 +242,7 @@ function winSheet(){
   var r = R(), kd = KD(), w = r.win, now = Date.now(), on = w && new Date(w.starts_at) <= now;
   var T2 = TALKS(), pickM = 30, pickT = T2[0], pickBase = r.talk;
   var EXPL = { free: '평소대로 말하기 — 반말 · 존댓말 섞어서 편하게, 딱지 없음 (바탕색 그대로)', jon: '무조건 존댓말하기 — 반말엔 🏷 반말 딱지 (바탕이 남보랏빛)', ban: '무조건 반말하기 — 존댓말엔 🏷 존댓말 딱지 (바탕이 분홍빛)' };
-  var s = DT.sheet('<h3>⏱ 말투 타임</h3>' +
+  var s = DT.sheet('<h3>⏱ ' + (KD() === 'boss' ? '말투 명령' : '말투 타임') + '</h3>' +
     (w ? '<div class="gz"><small>' + (on ? '진행 중' : '예약됨') + '</small><b>' + TW(w.talk) + ' · ' + esc(hm(w.starts_at)) + ' ~ ' + esc(hm(w.ends_at)) + '</b><button class="btn red" type="button" id="wStop">' + (on ? '지금 끝내기' : '예약 취소') + '</button></div>' : '') +
     (kd === 'boss' ? '<span class="sec">👑 보스 명령: 평소 말투</span><div class="chips" id="wBase">' + ['free', 'ban', 'jon'].map(function(t){ return '<button type="button" data-b="' + t + '" class="' + (r.talk === t ? 'on' : '') + '">' + word(t) + '</button>'; }).join('') + '</div>' +
          '<p class="hint">「자유」면 딱지가 안 붙어요. 반말 · 존댓말로 정하면 다른 말투 글에 딱지가 붙어요.</p>' : '') +
@@ -240,7 +251,7 @@ function winSheet(){
     (kd === 'yaja' ? '<p class="hint">타임이 끝나면 다시 「반말 구역」으로 돌아가요.</p>' : kd === 'dantok' ? '<p class="hint">타임이 끝나면 다시 평소 단톡방으로 돌아가요. 딱지는 타임 동안에만 붙어요.</p>' : '') +
     '<span class="sec">얼마 동안</span><div class="chips" id="wMin">' + [10, 30, 60, 120].map(function(m){ return '<button type="button" data-m="' + m + '" class="' + (m === 30 ? 'on' : '') + '">' + (m < 60 ? m + '분' : m / 60 + '시간') + '</button>'; }).join('') + '</div>' +
     '<label>시작 (비워 두면 지금 바로)<input type="datetime-local" id="wAt"></label>' +
-    '<button class="btn sun" type="button" id="wGo">⏱ 말투 타임 정하기</button>');
+    '<button class="btn sun" type="button" id="wGo">⏱ ' + (KD() === 'boss' ? '말투 명령 내리기' : '말투 타임 정하기') + '</button>');
   function chips(id, attr, set){ s.el.querySelectorAll('#' + id + ' button').forEach(function(b){ b.onclick = function(){ s.el.querySelectorAll('#' + id + ' button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); set(b.getAttribute(attr)); }; }); }
   chips('wMin', 'data-m', function(v){ pickM = +v; });
   chips('wTalk', 'data-t', function(v){ pickT = v; $('wExpl').textContent = EXPL[v]; });
@@ -336,9 +347,16 @@ X.menuWire2 = function(s){
   if ($('rpWin')) $('rpWin').onclick = function(){ s.close(); winSheet(); };
 };
 X.repStyle = style;
-/* 🔴 2026-12-07 야자 방에서는 들어온 알림도 반말로 */
+/* 🔴 2026-12-07 알림 글(가운데 회색 줄) 다듬기
+   · 받침에 맞게 조사: 「간식부 장관」(으)로 → 「간식부 장관」으로 (모든 방)
+   · 야자 방: 들어오고 나간 알림도 반말 · BOSS 방: 「방장」 → 「보스」 */
+function josa(w, a, b){ var c = (w || '').charCodeAt(w.length - 1); if (!(c >= 0xAC00 && c <= 0xD7A3)) return '(' + a + ')' + b; var j = (c - 0xAC00) % 28; if (a === '으' && b === '로') return j === 0 || j === 8 ? '로' : '으로'; return j ? a : b; }
 X.sysText = function(t){
-  if (K() !== 'yaja' || !t) return t;
-  return t.replace(/^(.+)님이 들어왔어요\.?$/, '$1 입국! 🗣 이제 반말로 ㄱㄱ').replace(/^(.+)님이 나갔어요\.?$/, '$1 출국 👋');
+  if (!t) return t;
+  t = t.replace(/([^\s(」])(」?)\((으|이|을|은|과)\)(로|가|를|는|와)/g, function(m, w, q, a, b){ return w + q + josa(w, a, b); });
+  var k = K();
+  if (k === 'yaja') return t.replace(/^(.+)님이 들어왔어요\.?$/, '$1 입국! 🗣 이제 반말로 ㄱㄱ').replace(/^(.+)님이 나갔어요\.?$/, '$1 출국 👋');
+  if (k === 'boss') return t.replace(/방장이/g, '보스가').replace(/방장을/g, '보스를').replace(/방장은/g, '보스는').replace(/방장/g, '보스');
+  return t;
 };
 })();
