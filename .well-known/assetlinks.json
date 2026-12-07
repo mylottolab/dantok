@@ -11,5 +11,20 @@
         "CF:37:23:4F:6B:A6:E1:A1:B5:14:E9:80:C3:71:00:12:D1:B6:E6:7E:95:E8:58:E8:B6:17:20:90:39:6B:5C:43"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.weaveapp.yajatime",
+      "sha256_cert_fingerprints": [
+        "0D:55:B6:96:E9:E8:61:A8:C7:56:46:BD:A4:7F:04:B7:7B:01:E7:EC:FB:47:AE:97:79:4E:53:7E:57:38:93:DC",
+        "39:5D:EB:E6:B0:93:F9:00:24:C1:2C:B3:5F:A1:5E:41:1B:27:C8:2C:D8:5C:5A:5B:DA:D0:50:6B:F7:02:04:E2",
+        "AA:68:D9:B3:D0:8B:6E:13:60:74:B7:98:65:AC:06:A6:C1:BF:93:9E:12:6F:2C:C9:60:40:FA:FA:63:E9:E4:29"
+      ]
+    }
   }
 ]
