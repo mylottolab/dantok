@@ -56,6 +56,8 @@ css.textContent =
   ':root[data-theme="dark"]{ --tk-ban:#2B1A17; --tk-jon:#191C33; --tk-banline:#4A2A24; --tk-jonline:#2C3160; }' +
   'body.tk-ban #list{ background:var(--tk-ban); transition:background .6s; } body.tk-jon #list{ background:var(--tk-jon); transition:background .6s; }' +
   'body.tk-ban .rep{ border-bottom-color:var(--tk-banline); } body.tk-jon .rep{ border-bottom-color:var(--tk-jonline); }' +
+  /* 🔴 2026-12-07 야자 방 머리 색 (첫 화면과 같은 빨강 · 야간엔 어두운 빨강) */
+  'body.k-yaja .hd{ background:#D63C33; } :root[data-theme="dark"] body.k-yaja .hd{ background:#7E231D; } @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body.k-yaja .hd{ background:#7E231D; } }' +
   '.imp{ border:2px solid var(--red); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px; } .imp .bar{ height:10px; background:var(--tint); border-radius:6px; overflow:hidden; } .imp .bar i{ display:block; height:100%; background:var(--red); }';
 document.head.appendChild(css);
 
@@ -106,6 +108,7 @@ function bar(){
   var box = $('rep');
   var r0 = R(), ru0 = rule();
   document.body.classList.toggle('tk-ban', ru0 === 'ban'); document.body.classList.toggle('tk-jon', ru0 === 'jon');
+  document.body.classList.toggle('k-yaja', K() === 'yaja');   /* 🔴 2026-12-07 야자 방은 머리도 야자 색 */
   if (!r0 || (!K() && !r0.win)) { if (box) box.hidden = true; return; }
   if (!box) { box = document.createElement('div'); box.id = 'rep'; box.className = 'rep'; var hd = document.querySelector('header.hd'); hd.parentNode.insertBefore(box, hd.nextSibling); }
   box.hidden = false;
@@ -120,6 +123,8 @@ function bar(){
   box.innerHTML = flag + '<span class="rl ' + ru + '">' + chip + '</span><span class="tx">' + esc(tx) + '</span>' +
     (K() === 'boss' ? '<button type="button" id="repNat">🏛 나라</button>' : '') +
     '<button type="button" id="repBoard">🏷 적발판</button>' + (canWin() ? '<button type="button" id="repWin">⏱</button>' : '');
+  /* 🔴 2026-12-07 설명이 잘리면(작은 폰 · 단추가 많을 때) 짧은 말로 */
+  var txe = box.querySelector('.tx'); if (txe && K() === 'yaja' && !on && !w && txe.scrollWidth > txe.clientWidth + 1) txe.textContent = '모두 반말!';
   $('repBoard').onclick = board;
   if ($('repWin')) $('repWin').onclick = winSheet;
   if ($('repNat')) $('repNat').onclick = nation;
@@ -309,19 +314,31 @@ function impeachSheet(){
 
 /* ── ☰ 메뉴에 공화국 칸 ───────────────────────────────── */
 var _rows = X.menuRows, _wire = X.menuWire2;
+/* 🔴 2026-12-07 공화국 칸은 D-day · 모임 도구보다 위(dt_dday.js 가 X.repSec 를 맨 앞에 둡니다).
+   이용 안내는 방 메뉴 위쪽 「❓ 이용 안내」를 이 앱 안내로 바꿔서 하나만 둡니다 */
+X.repSec = function(){
+  var k = K(); if (!k) return '';
+  return '<span class="sec">' + (k === 'yaja' ? '🗣 야자타임공화국' : '👑 BOSS공화국') + '</span>' +
+    '<div class="row">' + (k === 'boss' ? '<button class="btn g" type="button" id="rpNat">🏛 우리 나라</button>' : '') + '<button class="btn g" type="button" id="rpBoard">🏷 적발판</button>' +
+    (canWin() ? '<button class="btn g" type="button" id="rpWin">⏱ ' + (k === 'yaja' ? '말투 타임' : '말투 명령') + '</button>' : '') + '</div>';
+};
 X.menuRows = function(){
   var k = K(), h = _rows();
   if (!k) return (canWin() ? '<span class="sec">🗣 말투 타임</span><div class="row"><button class="btn g" type="button" id="rpWin">🗣 야자타임 · 🎩 존댓말 타임</button><button class="btn g" type="button" id="rpBoard">🏷 적발판</button></div>' : '') + h;
-  return '<span class="sec">' + (k === 'yaja' ? '🗣 야자타임공화국' : '👑 BOSS공화국') + '</span>' +
-    '<div class="row">' + (k === 'boss' ? '<button class="btn g" type="button" id="rpNat">🏛 우리 나라</button>' : '') + '<button class="btn g" type="button" id="rpBoard">🏷 적발판</button>' +
-    (canWin() ? '<button class="btn g" type="button" id="rpWin">⏱ ' + (k === 'yaja' ? '말투 타임' : '말투 명령') + '</button>' : '') + '</div>' +
-    '<a class="btn g" href="' + k + '/guide.html" style="text-decoration:none">📘 ' + (k === 'yaja' ? '야자타임공화국' : 'BOSS공화국') + ' 이용 안내 (예시)</a>' + h;
+  return X.repSec() + h;
 };
 X.menuWire2 = function(s){
   _wire(s);
+  var k = K(), hp = s.el.querySelector('a[href="help.html"]');
+  if (k && hp) { hp.setAttribute('href', k + '/guide.html'); hp.textContent = '❓ ' + (k === 'yaja' ? '야자타임' : 'BOSS공화국') + ' 이용 안내'; }
   if ($('rpNat')) $('rpNat').onclick = function(){ s.close(); nation(); };
   if ($('rpBoard')) $('rpBoard').onclick = function(){ s.close(); board(); };
   if ($('rpWin')) $('rpWin').onclick = function(){ s.close(); winSheet(); };
 };
 X.repStyle = style;
+/* 🔴 2026-12-07 야자 방에서는 들어온 알림도 반말로 */
+X.sysText = function(t){
+  if (K() !== 'yaja' || !t) return t;
+  return t.replace(/^(.+)님이 들어왔어요\.?$/, '$1 입국! 🗣 이제 반말로 ㄱㄱ').replace(/^(.+)님이 나갔어요\.?$/, '$1 출국 👋');
+};
 })();

@@ -19,8 +19,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="dt.js?v=20261207a"></script>
 <script src="dt_plus.js?v=20261204a"></script>
-<script src="dt_rep.js?v=20261205a"></script>
-<script src="dt_dday.js?v=20261207a"></script>
+<script src="dt_rep.js?v=20261207a"></script>
+<script src="dt_dday.js?v=20261207b"></script>
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
 <script src="dt_pay.js?v=20261204b"></script>
@@ -263,7 +263,7 @@ function render(keep){
   for (var i = 0; i < list.length; i++) {
     var g = list[i], d = new Date(g.t).toDateString();
     if (d !== prevDay) { h.push('<div class="day">' + esc(DT.day(g.t)) + '</div>'); prevDay = d; prev = null; }
-    if (g.kind === 'system') { h.push('<div class="sys">' + esc(g.body) + '</div>'); prev = null; continue; }
+    if (g.kind === 'system') { h.push('<div class="sys">' + esc(DTX.sysText ? DTX.sysText(g.body) : g.body) + '</div>'); prev = null; continue; }
     /* 같은 사람이 2분 안에 연달아 보낸 사진(답장 · 사라짐 없는 것)은 한 덩어리로 */
     var group = null;
     if (g.kind === 'photo' && !g.deleted && !g.reply && !g.exp) {

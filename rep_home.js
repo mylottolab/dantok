@@ -25,6 +25,7 @@ async function loadRooms(){
       '<span class="rt">' + (l.t ? esc(DT.when(l.t)) : '') + (r.unread ? '<span class="badge">' + (r.unread > 99 ? '99+' : r.unread) + '</span>' : '') + '</span></a>';
   }).join('') : '<p class="empty">' + C.empty + '</p>';
   $('intro').hidden = list.length > 0;
+  var mine = $('rooms').closest('section'); if (mine) mine.classList.toggle('rep-empty', !list.length);
 }
 
 $('bNew').onclick = function(){
@@ -59,6 +60,7 @@ $('bCode').onclick = function(){
 
 async function joinCard(code){
   var box = $('join'); box.hidden = false; box.innerHTML = '<p>방을 찾는 중…</p>'; window.scrollTo(0, 0);
+  document.body.classList.add('rep-joining');   /* 🔴 2026-12-07 초대 링크로 오면 초대 카드만 (큰 소개 띠 · 설명 숨김) */
   var p, kind = null;
   try { p = await DT.rpc('dt_peek', { p_code: code }); kind = await DT.rpc('dt_kind_of', { p_code: code }); } catch (e) { box.innerHTML = '<p class="err">' + esc(DT.errText(e)) + '</p>'; return; }
   if (!p.ok) { box.innerHTML = '<h2>🔑 초대</h2><p class="err">' + esc(DT.errText(p.error)) + '</p>'; return; }
@@ -81,6 +83,18 @@ async function joinCard(code){
     } catch (e) { $('jErr').textContent = DT.errText(e); $('jErr').hidden = false; b.disabled = false; }
   };
 }
+
+/* 🔴 2026-12-07 웹으로 온 분께만 앱 받기 단추 (앱 안에서는 숨김). 주소는 각 앱 index.html 의 REP.appstore · REP.play */
+(function(){
+  try {
+    if (DT.isApp() || !(C.appstore || C.play)) return;
+    var box = $('dtStore'); if (!box) return;
+    var btn = function(href, icon, top, name){ return '<a href="' + href + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#111;color:#fff;text-decoration:none;font-weight:800;min-width:0"><span style="font-size:22px;line-height:1" aria-hidden="true">' + icon + '</span><span style="min-width:0"><small style="display:block;font-size:11px;opacity:.8;font-weight:600">' + top + '</small><span style="font-size:15px;white-space:nowrap">' + name + '</span></span></a>'; };
+    box.innerHTML = (C.appstore ? btn(C.appstore, '📱', '아이폰 · 아이패드', 'App Store') : '') + (C.play ? btn(C.play, '▶', '안드로이드', 'Google Play') : '');
+    box.style.cssText = 'display:grid;grid-template-columns:' + (C.appstore && C.play ? '1fr 1fr' : '1fr') + ';gap:8px';
+    box.hidden = false;
+  } catch (e) {}
+})();
 
 $('bRestore').onclick = function(){ DT.restoreSheet(function(){ loadRooms(); }); };
 var j = new URLSearchParams(location.search).get('j');

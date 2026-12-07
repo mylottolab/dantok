@@ -126,10 +126,13 @@ function popup(force){
 var _rows = X.menuRows, _wire = X.menuWire2;
 X.menuRows = function(){
   var o = off(), n = (M && M.all_ddays || []).length + (M && M.popups || []).length;
-  return '<span class="sec">📅 D-day · 📣 알림 팝업</span>' +
+  /* 🔴 2026-12-07 야자 · BOSS 방은 공화국 칸을 맨 앞에 */
+  var rows = _rows(), top = X.repSec ? X.repSec() : '';
+  if (top && rows.indexOf(top) === 0) rows = rows.slice(top.length); else top = '';
+  return top + '<span class="sec">📅 D-day · 📣 알림 팝업</span>' +
     (staff() ? '<div class="row"><button class="btn g" type="button" id="mkD">📅 D-day 정하기</button><button class="btn g" type="button" id="mkP">📣 알림 팝업 올리기</button></div>' : '') +
     '<div class="row">' + (n ? '<button class="btn g" type="button" id="mkL">📋 올린 것 목록 보기 (' + n + ')</button>' : '') +
-    '<button class="btn g" type="button" id="mkO">' + (o.all ? '👁 D-day · 팝업 다시 보기' : '🙈 이 방 D-day · 팝업 끄기') + '</button></div>' + _rows();
+    '<button class="btn g" type="button" id="mkO">' + (o.all ? '👁 D-day · 팝업 다시 보기' : '🙈 이 방 D-day · 팝업 끄기') + '</button></div>' + rows;
 };
 X.menuWire2 = function(s){
   _wire(s);

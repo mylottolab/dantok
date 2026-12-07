@@ -48,3 +48,6 @@ body{ background:var(--bg); }
 .card-in small{ color:var(--sub); } .vote{ height:9px; background:var(--tint); border-radius:5px; overflow:hidden; } .vote i{ display:block; height:100%; background:var(--red); }
 .qa{ display:flex; flex-direction:column; gap:10px; } .qa details{ background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; } .qa summary{ font-weight:800; cursor:pointer; color:var(--ink); } .qa details p{ margin-top:6px; }
 .toc{ display:flex; gap:6px; flex-wrap:wrap; } .toc a{ text-decoration:none; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:6px 11px; font-size:13.5px; font-weight:800; }
+
+/* 🔴 2026-12-07 초대 링크로 왔을 때: 초대 카드 · 내 방(있을 때)만 */
+body.rep-joining .hero, body.rep-joining #intro, body.rep-joining .rules, body.rep-joining .rep-empty, body.rep-joining #dtStore{ display:none !important; }
