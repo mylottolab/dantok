@@ -26,5 +26,20 @@
         "AA:68:D9:B3:D0:8B:6E:13:60:74:B7:98:65:AC:06:A6:C1:BF:93:9E:12:6F:2C:C9:60:40:FA:FA:63:E9:E4:29"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.weaveapp.bossrepublic",
+      "sha256_cert_fingerprints": [
+        "36:5A:A1:05:1A:32:54:34:BE:1C:15:01:9C:56:63:AC:00:D2:4A:74:89:FD:6C:01:77:3D:DC:88:A1:7F:7E:F8",
+        "CC:1D:CE:8D:A9:25:DA:8F:43:C1:AE:84:E3:CE:4D:7F:79:C5:E0:76:C8:69:B1:84:D2:3C:68:9A:48:ED:B9:37",
+        "89:AE:C4:49:A4:83:A6:41:A7:B7:32:CC:53:6E:79:17:77:2F:21:58:B7:94:5C:43:07:AF:51:F1:0E:CB:BB:90"
+      ]
+    }
   }
 ]
