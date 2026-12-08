@@ -156,7 +156,7 @@ a.lp small{ color:var(--sub); } a.lp b, a.lp em{ overflow:hidden; text-overflow:
 .dgrid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; } .dgrid img, .dgrid .dv{ width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:6px; border:none; background:var(--tint); font-size:26px; cursor:pointer; }
 label.ck{ display:flex !important; flex-direction:row !important; gap:8px; align-items:center; font-weight:700; } label.ck input{ width:22px !important; height:22px; flex:none; margin:0; }
 </style>
-<script src="dantok_i18n.js?v=20261123c"></script>
+<script src="dantok_i18n.js?v=20261208e"></script>
 </head>
 <body>
 <header class="hd">
@@ -208,7 +208,7 @@ async function loadRoom(){
   subLine();
   $('notice').hidden = !R.notice; $('noticeT').textContent = R.notice || '';
   var st = '';
-  if (!R.live) st = R.status !== 'active' ? '이 방은 운영 규칙 때문에 멈췄어요.' : (R.ends_on && new Date(R.ends_on + 'T23:59:59') < new Date()) ? '끝나는 날이 지나 닫힌 방이에요. 글은 읽을 수만 있어요.' : '⏸ 이용 기간이 끝났어요. ' + (R.owner ? '메뉴(☰)에서 연장해 주세요.' : '방장이 연장하면 다시 쓸 수 있어요.');
+  if (!R.live) st = R.status !== 'active' ? '이 방은 운영 규칙 때문에 멈췄어요.' : (R.ends_on && new Date(R.ends_on + 'T23:59:59') < new Date()) ? '방장이 정한 끝나는 날이 지나 닫힌 방이에요. 글은 읽을 수만 있어요.' : '⏸ 이용 기간이 끝났어요. ' + (R.owner ? '메뉴(☰)에서 연장해 주세요.' : '방장이 연장하면 다시 쓸 수 있어요.');
   else if (R.owner && R.until && new Date(R.until) - Date.now() < 7 * 864e5) st = '⏳ ' + Math.max(0, Math.ceil((new Date(R.until) - Date.now()) / 864e5)) + '일 뒤 이용 기간이 끝나요. 메뉴(☰)에서 연장하세요.';
   if (!st && R.claim) st = '👑 ' + R.claim.nick + '님이 「방장 맡기」를 신청했어요. ' + (R.owner ? '방장님이 들어오셔서 신청이 곧 취소돼요.' : '방장이 ' + Math.max(1, 7 - Math.floor((Date.now() - new Date(R.claim.at)) / 864e5)) + '일 안에 들어오지 않으면 방장이 바뀌어요.');
   else if (!st && R.can_claim) st = '👑 방장이 ' + R.away_days + '일 넘게 자리를 비웠어요. 메뉴(☰)에서 「방장 맡기」를 할 수 있어요.';
@@ -681,7 +681,7 @@ function menu(){
     '<div class="row"><button class="btn g" type="button" id="iStars">⭐ 즐겨찾기</button><a class="btn g" href="help.html">❓ 이용 안내</a></div>' + DTX.menuRows() +
     (R.owner ? '<span class="sec">방장 설정</span>' +
       '<label>방 이름<input id="oName" maxlength="30"></label><label>공지 (위에 늘 보여요)<textarea id="oNotice" maxlength="200" rows="2" placeholder="예) 이번 모임은 토요일 6시 · 회비 2만 원"></textarea></label>' +
-      '<label>끝나는 날 (선택)<input id="oEnd" type="date"></label>' +
+      '<label>방장이 정하는 끝나는 날 (선택)<input id="oEnd" type="date"></label><p class="hint">방장이 직접 정하는 날이에요. 그날이 지나면 글을 더 쓸 수 없어요. 이용 기간(처음 7일 무료 · 연장)과는 따로예요. 끝나는 날을 멀리 잡아도 이용 기간은 늘어나지 않아요.</p>' +
       '<label>👑 방장 자리비움 기간 (일)<input id="oAway" type="number" inputmode="numeric" min="7" max="365"></label><p class="hint">방장이 장기간 자리 비울 시 다른 분이 방장이 되도록 합니다. 방장 자리비움이 몇 일간 지속될 때 다른 사람이 「방장 맡기」를 누를 수 있게 할까요? 회원분들과 상의해서 입력하세요. (7~365일)</p>' +
       '<div class="row"><button class="btn" type="button" id="oSave">저장</button><button class="btn g" type="button" id="oCode">초대 코드 새로</button></div>' : '') +
     '<span class="sec">사람 ' + R.members.length + '명</span><div>' + mem + '</div>' +
@@ -689,10 +689,10 @@ function menu(){
     '<label>이 방에서 쓰는 내 별명<input id="meNick" maxlength="16"></label>' +
     '<div class="row"><button class="btn g" type="button" id="meSave">별명 저장</button><button class="btn g" type="button" id="meMute">' + (ME.muted ? '🔔 알림 켜기' : '🔕 알림 끄기') + '</button></div>' +
     '<span class="sec">저장 공간 · 이용 기간</span><div class="bar"><i style="width:' + pct + '%"></i></div>' +
-    '<p class="hint">' + DT.size(R.used_bytes) + ' / ' + DT.size(R.quota_bytes) + ' 사용 · ' + (R.live ? new Date(R.until).toLocaleDateString('ko-KR') + '까지' : '이용 기간이 끝났어요') + (R.ends_on ? ' · 끝나는 날 ' + esc(R.ends_on) : '') + '</p>' +
+    '<p class="hint">' + DT.size(R.used_bytes) + ' / ' + DT.size(R.quota_bytes) + ' 사용 · ' + (document.documentElement.lang === 'en' ? (R.live ? 'plan until ' + new Date(R.until).toLocaleDateString('en-CA') : 'the plan has ended') + (R.ends_on ? ' · end date set by the host: ' + esc(R.ends_on) : '') : (R.live ? '이용 기간 ' + new Date(R.until).toLocaleDateString('ko-KR') + '까지' : '이용 기간이 끝났어요') + (R.ends_on ? ' · 방장이 정한 끝나는 날 ' + esc(R.ends_on) : '')) + '</p>' +
     '<p class="hint">이 방 저장 공간은 <b>대화에 보낸</b> 사진 · 동영상 · 파일 · 음성 메시지만 계산해요. 각자의 갤러리는 따로 계산돼서 이 방 공간을 쓰지 않아요.</p>' +
     '<div class="row"><button class="btn sun" type="button" id="pRoom">📅 1년 연장 · 9,900원</button><button class="btn g" type="button" id="pStore">💾 +10GB · 7,900원</button></div>' +
-    '<p class="hint">순서: 처음 7일 무료 → <b>1년 연장</b>(기본 3GB 포함) → 공간이 모자랄 때만 <b>+10GB 저장권</b>. 저장권은 공간만 늘리고 방 기간은 늘리지 않아요. 연장 · 저장권은 <b>방 사람 누구나</b> 낼 수 있고, 방장이 바뀌어도 방에 그대로 남아요. <a href="help.html#pay">이용료 안내</a></p>' +
+    '<p class="hint">순서: 첫 방만 7일 무료 → <b>1년 연장</b>(기본 3GB 포함) → 공간이 모자랄 때만 <b>+10GB 저장권</b>. 저장권은 공간만 늘리고 방 기간은 늘리지 않아요. 연장 · 저장권은 <b>방 사람 누구나</b> 낼 수 있고, 방장이 바뀌어도 방에 그대로 남아요. <a href="help.html#pay">이용료 안내</a></p>' +
     '<span class="sec">👑 방장</span><p class="hint">방장이 ' + R.away_days + '일 넘게 자리를 비우면 다른 분이 「방장 맡기」를 할 수 있어요. 신청하면 방에 알림이 뜨고, 방장이 7일 안에 들어오지 않으면 신청한 분이 방장이 돼요.' + (R.owner ? '' : ' 방장이 마지막으로 들어온 날: ' + (R.owner_seen ? new Date(R.owner_seen).toLocaleDateString('ko-KR') : '-')) + '</p>' +
     (R.can_claim ? '<button class="btn sun" type="button" id="bClaim">👑 방장 맡기</button>' : '') +
     '<button class="btn g" type="button" id="bKeep">📲 휴대폰 바꿀 때 (내 방 지키기)</button>' +

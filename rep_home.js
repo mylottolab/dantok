@@ -32,7 +32,7 @@ $('bNew').onclick = function(){
   var s = DT.sheet('<h3>' + C.newTitle + '</h3>' +
     '<label>' + C.roomLabel + '<input id="nName" maxlength="30" placeholder="' + esc(C.roomPh) + '"></label>' +
     '<label>이 방에서 쓸 내 별명<input id="nNick" maxlength="16" placeholder="' + esc(C.nickPh) + '"></label>' +
-    '<p class="hint">' + C.newHint + '</p><p class="hint">처음 7일 무료예요. 그 뒤에는 방 사람 누구나 이용권을 사면 계속 쓸 수 있어요.</p>' +
+    '<p class="hint">' + C.newHint + '</p><p class="hint" id="dtTrialHint">처음 만드는 방 하나만 7일 무료예요(한 사람당 한 번). 두 번째 방부터는 만든 뒤 이용권을 사면 바로 열려요. 방장이나 방 사람 누구나 살 수 있어요.</p>' +
     '<p class="err" id="nErr" hidden></p><button class="btn sun" id="nGo" type="button">' + C.newGo + '</button>');
   $('nNick').value = lastNick(); $('nName').focus();
   $('nGo').onclick = async function(){
