@@ -13,7 +13,7 @@
   var A = null, B = {}, seen = {}, closed = {}, cur = null, panel = null, timer = null, listT = null, sig = '';
 
   var CSS =
-    '.dmc-dock{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 86px);z-index:85;display:flex;flex-direction:column;gap:10px;pointer-events:none}' +
+    '.dmc-dock{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 86px);z-index:55;display:flex;flex-direction:column;gap:10px;pointer-events:none}' +
     '.dmc-b{pointer-events:auto;position:relative;width:54px;height:54px;border-radius:50%;border:3px solid #fff;padding:0;cursor:pointer;background:#9BB3D6;box-shadow:0 6px 18px rgba(20,30,50,.28),0 0 0 6px rgba(255,255,255,.55);animation:dmcBob 3.2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;overflow:visible;font:inherit}' +
     '.dmc-b > *:first-child{width:100% !important;height:100% !important;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff}' +
     '.dmc-b img{width:100%;height:100%;object-fit:cover;border-radius:50%}' +
