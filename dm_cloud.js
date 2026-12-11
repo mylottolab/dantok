@@ -65,7 +65,7 @@
     var keep = {};
     (l || []).forEach(function(t){
       var k = String(t.id), was = seen[k] || 0;
-      if (t.unread > was) { closed[k] = false; if (!B[k]) B[k] = {}; B[k].fresh = true; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
+      if (t.unread > was) { closed[k] = false; if (!B[k]) B[k] = {}; B[k].fresh = true; try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(30); } catch (e) {} }
       seen[k] = t.unread;
       if (t.unread > 0 || B[k]) { B[k] = Object.assign(B[k] || {}, { nick: t.nick, unread: t.unread, av: t.av }); keep[k] = 1; }
     });
