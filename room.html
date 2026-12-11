@@ -24,9 +24,10 @@
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
 <script src="dt_pay.js?v=20261211a"></script>
-<script src="dt_call.js?v=20261211a"></script>
-<script src="dt_phone.js?v=20261211a"></script>
-<link rel="stylesheet" href="dt_phone.css?v=20261211a">
+<script src="dt_call.js?v=20261211b"></script>
+<script src="dt_phone.js?v=20261211b"></script>
+<script src="dm_cloud.js?v=20261211b"></script>
+<link rel="stylesheet" href="dt_phone.css?v=20261211b">
 <style>
 html,body{ height:100%; }
 body{ display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
@@ -795,7 +796,7 @@ async function card(uid){
     try {
       if (a === 'gal') return gal(uid);
       if (a === 'call' || a === 'vcall') { s.close(); return callTo(uid, a === 'vcall', c.nick); }
-      if (a === 'dm') { s.close(); if (th && th.state !== 'declined' && !(th.state === 'pending' && th.starter_me)) { location.href = 'dm.html?t=' + th.id; return; } if (th && th.state === 'pending') return DT.toast('상대가 수락하면 이어서 보낼 수 있어요.'); if (th) return DT.toast('상대가 쪽지 대화를 거절했어요.'); return dmFirst(uid, c.nick); }
+      if (a === 'dm') { s.close(); if (th) return DMCloud.openThread(th.id); return DMCloud.compose(uid, c.nick, DT.av(c.nick, c.color, 54, c.avatar)); }   // ☁️ 구름 쪽지
       if (a === 'block') { await DT.rpc('dt_block', { p_user: uid, p_on: !c.blocked }); s.close(); await loadRoom(); reloadShown(); return DT.toast(c.blocked ? '차단을 풀었어요.' : '차단했어요. 글 · 통화 · 쪽지가 모두 막혀요.'); }
       if (a === 'report') { s.close(); return report(null, uid); }
     } catch (e) { DT.toast(DT.errText(e)); }
@@ -816,9 +817,25 @@ async function phoneOpen(){
   if (!PB.live) return callBuy('call_plan');
   DTPhone.show({ book: PB.list, me: PB.me, room: R.name, log: LG ? LG.list : [], missed: LG ? LG.missed : 0, tab: LG && LG.missed ? 'log' : null,
     onSeen: function(){ DT.rpc('dt_call_log_seen', { p_room: ROOM }).then(loadLog, function(){}); },
-    onDial: function(who){ callTo(who.uid, false, who.nick); } });
+    onDial: function(who){ callTo(who.uid, false, who.nick); },
+    onMsg: async function(who){   /* ✉️ 둘만 문자 → 구름 쪽지 */
+      try { var c = await DT.rpc('dt_member_card', { p_room: ROOM, p_uid: who.uid }); if (!c.ok) return DT.toast(DT.errText(c.error));
+        if (c.thread) return DMCloud.openThread(c.thread.id);
+        if (!c.dm_ok) return DT.toast(who.nick + '님은 쪽지 받기를 꺼 두었어요.');
+        DMCloud.compose(who.uid, c.nick, DT.av(c.nick, c.color, 54, c.avatar)); } catch (e) { DT.toast(DT.errText(e)); }
+    } });
 }
 $('bPhone').onclick = phoneOpen;
+/* ☁️ 구름 쪽지 (2026-12-11): 단체 대화 위에 둘만 보는 쪽지를 띄움 (dm_cloud.js) */
+function dmNotify(id){ try { DT.sb.auth.getSession().then(function(x){ var ss = x.data.session; if (!ss) return; fetch(DT.URL0 + '/functions/v1/dantok-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DT.sb.supabaseKey, Authorization: 'Bearer ' + ss.access_token }, body: JSON.stringify({ dm: id }) }).catch(function(){}); }); } catch (e) {} }
+DMCloud.init({ esc: esc, toast: DT.toast, errText: DT.errText, hm: DT.hm, after: function(){ try { signAll(); } catch (e) {} }, fullUrl: function(id){ return 'dm.html?t=' + id; },
+  list: async function(){ var l = await DT.rpc('dt_dm_list'); return (l || []).map(function(x){ return { id: x.id, nick: x.nick, unread: x.unread, av: DT.av(x.nick, x.color, 54, x.avatar) }; }); },
+  open: async function(id){ var r = await DT.rpc('dt_dm_msgs', { p_thread: +id }); if (!r || !r.ok) return r;
+    return { ok: true, state: r.state, starter_me: r.starter_me, blocked: r.blocked, nick: r.nick + (r.is_owner ? ' 👑' : ''), sub: (r.ext ? '☎ ' + r.ext + ' · ' : '') + r.room_name + ' · 둘만 보는 쪽지', av: DT.av(r.nick, r.color, 54, r.avatar), msgs: r.msgs }; },
+  reply: function(id, body){ return DT.rpc('dt_dm_reply', { p_thread: +id, p_body: body }); },
+  answer: function(id, y){ return DT.rpc('dt_dm_answer', { p_thread: +id, p_accept: y }); },
+  first: function(uid, body){ return DT.rpc('dt_dm_send', { p_room: ROOM, p_to: uid, p_body: body }); },
+  notify: dmNotify });
 function callBox(){
   var v = PB ? PB.voice_left : 0, w = PB ? PB.video_left : 0;
   return '<div class="card" style="gap:8px;padding:12px">' +
