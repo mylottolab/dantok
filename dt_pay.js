@@ -9,6 +9,8 @@
     dantok_room_10g: { price: '7,900원', name: '방 저장 공간 +10GB · 1년', who: 'room' },
     dantok_gal_5g:   { price: '4,900원', name: '내 갤러리 5GB · 1년 (동영상 가능)', who: 'me' },
     dantok_gal_15g:  { price: '9,900원', name: '내 갤러리 15GB · 1년 (동영상 가능)', who: 'me' },
+    dantok_voice_300: { price: '3,300원', name: '방 음성 통화 +300분', who: 'room' },   // 📞 2026-12-11
+    dantok_video_100: { price: '3,300원', name: '방 영상 통화 +100분', who: 'room' },
   };
   var BACK = 'dt_pay_back', onDone = null;
   function finish(r){

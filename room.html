@@ -17,13 +17,16 @@
 <link rel="stylesheet" href="dt.css?v=20261117d">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="dt.js?v=20261207a"></script>
+<script src="dt.js?v=20261211a"></script>
 <script src="dt_plus.js?v=20261204a"></script>
 <script src="dt_rep.js?v=20261207c"></script>
 <script src="dt_dday.js?v=20261207b"></script>
 <script src="aliascall_store.js?v=20261117"></script>
 <script src="aliascall_web_pay.js?v=20261117"></script>
-<script src="dt_pay.js?v=20261204b"></script>
+<script src="dt_pay.js?v=20261211a"></script>
+<script src="dt_call.js?v=20261211a"></script>
+<script src="dt_phone.js?v=20261211a"></script>
+<link rel="stylesheet" href="dt_phone.css?v=20261211a">
 <style>
 html,body{ height:100%; }
 body{ display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
@@ -162,6 +165,7 @@ label.ck{ display:flex !important; flex-direction:row !important; gap:8px; align
 <header class="hd">
   <a class="back" href="./" aria-label="내 방 목록">‹</a>
   <div class="tt"><b id="rName">단톡방</b><small id="rSub"></small></div>
+  <button type="button" id="bPhone" class="ph" aria-label="구내 공중전화"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><rect x="3" y="1" width="16" height="22" rx="3" fill="#F26A1B"/><rect x="5" y="4" width="3.4" height="15" rx="1.7" fill="#2B211C"/><rect x="10" y="4" width="7" height="3" rx="1" fill="#B9C9A2"/><g fill="#fff"><rect x="10" y="9" width="2" height="2"/><rect x="12.6" y="9" width="2" height="2"/><rect x="15.2" y="9" width="2" height="2"/><rect x="10" y="12" width="2" height="2"/><rect x="12.6" y="12" width="2" height="2"/><rect x="15.2" y="12" width="2" height="2"/><rect x="10" y="15" width="2" height="2"/><rect x="12.6" y="15" width="2" height="2"/><rect x="15.2" y="15" width="2" height="2"/></g></svg></button>
   <button type="button" id="bFind" aria-label="대화 검색">🔍</button>
   <button type="button" id="bMenu" aria-label="방 메뉴">☰</button>
 </header>
@@ -216,6 +220,7 @@ async function loadRoom(){
   $('txt').disabled = !R.live; $('bPlus').disabled = !R.live; $('bTtl').disabled = !R.live;
   $('txt').placeholder = !R.live ? '지금은 쓸 수 없어요' : TTL ? '⏳ 사라지는 메시지' : '메시지';
   paintYt(); paintMusic(); DTX.pins();
+  loadBook();
   return true;
 }
 var typingT = null;
@@ -494,7 +499,7 @@ $('recGo').onclick = function(){ stopRec(true); };
 
 /* ---------- 글 누르기 ---------- */
 $('inner').addEventListener('click', function(e){
-  var gl = e.target.closest('[data-gal]'); if (gl) { gal(gl.getAttribute('data-gal')); return; }
+  var gl = e.target.closest('[data-gal]'); if (gl) { card(gl.getAttribute('data-gal')); return; }   // 📞 2026-12-11 얼굴을 누르면 프로필(통화 · 쪽지 · 갤러리)
   var yb = e.target.closest('[data-yt]'); if (yb) { shareYt(yb.getAttribute('data-yt')); return; }
   var j = e.target.closest('[data-jump]'); if (j) { jumpTo(+j.getAttribute('data-jump')); return; }
   var a = e.target.closest('a.file'); if (a) { if (!a.getAttribute('href')) e.preventDefault(); return; }
@@ -670,7 +675,7 @@ function menu(){
   var link = DT.SITE + (R.kind === 'yaja' ? 'yaja/' : R.kind === 'boss' ? 'boss/' : '') + '?j=' + R.code, pct = Math.min(100, Math.round(R.used_bytes / R.quota_bytes * 100));
   var mem = R.members.map(function(m){
     return '<div class="item">' + DT.av(m.nick, m.color, 34, m.avatar) + '<span class="nm">' + esc(m.nick) + (m.role === 'owner' ? ' 👑' : m.role === 'admin' ? ' 🛡' : '') + (m.me ? ' <small style="color:var(--sub)">(나)</small>' : '') + '</span>' +
-      '<button class="mini" type="button" data-act="gal" data-u="' + m.uid + '">🖼</button>' + (m.me ? '' : '<button class="mini" type="button" data-act="blk" data-u="' + m.uid + '">' + (m.blocked ? '차단 풀기' : '차단') + '</button>' +
+      (m.me ? '' : '<button class="mini" type="button" data-act="card" data-u="' + m.uid + '">' + (PB && m.uid ? (extOf(m.uid) ? '☎ ' + extOf(m.uid) : '📞') : '📞') + '</button>') + '<button class="mini" type="button" data-act="gal" data-u="' + m.uid + '">🖼</button>' + (m.me ? '' : '<button class="mini" type="button" data-act="blk" data-u="' + m.uid + '">' + (m.blocked ? '차단 풀기' : '차단') + '</button>' +
         (R.owner ? '<button class="mini" type="button" data-act="own" data-u="' + m.uid + '">방장 넘기기</button><button class="mini red" type="button" data-act="kick" data-u="' + m.uid + '">내보내기</button>' : '<button class="mini" type="button" data-act="rep" data-u="' + m.uid + '">신고</button>')) + '</div>';
   }).join('');
   var s = DT.sheet('<h3>' + esc(R.name) + '</h3>' +
@@ -684,6 +689,7 @@ function menu(){
       '<label>방장이 정하는 끝나는 날 (선택)<input id="oEnd" type="date"></label><p class="hint">방장이 직접 정하는 날이에요. 그날이 지나면 글을 더 쓸 수 없어요. 이용 기간(처음 7일 무료 · 연장)과는 따로예요. 끝나는 날을 멀리 잡아도 이용 기간은 늘어나지 않아요.</p>' +
       '<label>👑 방장 자리비움 기간 (일)<input id="oAway" type="number" inputmode="numeric" min="7" max="365"></label><p class="hint">방장이 장기간 자리 비울 시 다른 분이 방장이 되도록 합니다. 방장 자리비움이 몇 일간 지속될 때 다른 사람이 「방장 맡기」를 누를 수 있게 할까요? 회원분들과 상의해서 입력하세요. (7~365일)</p>' +
       '<div class="row"><button class="btn" type="button" id="oSave">저장</button><button class="btn g" type="button" id="oCode">초대 코드 새로</button></div>' : '') +
+    '<span class="sec">📞 통화 · ✉️ 쪽지</span>' + callBox() +
     '<span class="sec">사람 ' + R.members.length + '명</span><div>' + mem + '</div>' +
     '<span class="sec">나</span><div class="prof" id="meProf">' + DT.av(ME.nick, ME.color, 64, ME.avatar) + '<div class="row" style="flex:1"><button class="btn g" type="button" id="meAv" style="padding:10px">🙂 프로필 바꾸기</button><button class="btn sun" type="button" id="meGal" style="padding:10px">🖼 내 갤러리</button></div></div>' +
     '<label>이 방에서 쓰는 내 별명<input id="meNick" maxlength="16"></label>' +
@@ -692,12 +698,13 @@ function menu(){
     '<p class="hint">' + DT.size(R.used_bytes) + ' / ' + DT.size(R.quota_bytes) + ' 사용 · ' + (document.documentElement.lang === 'en' ? (R.live ? 'plan until ' + new Date(R.until).toLocaleDateString('en-CA') : 'the plan has ended') + (R.ends_on ? ' · end date set by the host: ' + esc(R.ends_on) : '') : (R.live ? '이용 기간 ' + new Date(R.until).toLocaleDateString('ko-KR') + '까지' : '이용 기간이 끝났어요') + (R.ends_on ? ' · 방장이 정한 끝나는 날 ' + esc(R.ends_on) : '')) + '</p>' +
     '<p class="hint">이 방 저장 공간은 <b>대화에 보낸</b> 사진 · 동영상 · 파일 · 음성 메시지만 계산해요. 각자의 갤러리는 따로 계산돼서 이 방 공간을 쓰지 않아요.</p>' +
     '<div class="row"><button class="btn sun" type="button" id="pRoom">📅 1년 연장 · 9,900원</button><button class="btn g" type="button" id="pStore">💾 +10GB · 7,900원</button></div>' +
-    '<p class="hint">순서: 첫 방만 7일 무료 → <b>1년 연장</b>(기본 3GB 포함) → 공간이 모자랄 때만 <b>+10GB 저장권</b>. 저장권은 공간만 늘리고 방 기간은 늘리지 않아요. 연장 · 저장권은 <b>방 사람 누구나</b> 낼 수 있고, 방장이 바뀌어도 방에 그대로 남아요. <a href="help.html#pay">이용료 안내</a></p>' +
+    '<p class="hint">순서: 첫 방만 7일 무료 → <b>1년 연장</b>(기본 3GB · 통화 음성 600분 · 영상 60분 포함) → 공간이 모자랄 때만 <b>+10GB 저장권</b>. 저장권은 공간만 늘리고 방 기간은 늘리지 않아요. 연장 · 저장권은 <b>방 사람 누구나</b> 낼 수 있고, 방장이 바뀌어도 방에 그대로 남아요. <a href="help.html#pay">이용료 안내</a></p>' +
     '<span class="sec">👑 방장</span><p class="hint">방장이 ' + R.away_days + '일 넘게 자리를 비우면 다른 분이 「방장 맡기」를 할 수 있어요. 신청하면 방에 알림이 뜨고, 방장이 7일 안에 들어오지 않으면 신청한 분이 방장이 돼요.' + (R.owner ? '' : ' 방장이 마지막으로 들어온 날: ' + (R.owner_seen ? new Date(R.owner_seen).toLocaleDateString('ko-KR') : '-')) + '</p>' +
     (R.can_claim ? '<button class="btn sun" type="button" id="bClaim">👑 방장 맡기</button>' : '') +
     '<button class="btn g" type="button" id="bKeep">📲 휴대폰 바꿀 때 (내 방 지키기)</button>' +
     '<button class="btn red" type="button" id="bLeave">방 나가기</button>');
   $('meNick').value = ME.nick;
+  wireCallBox(s);
   $('meAv').onclick = function(){ s.close(); avatarSheet(); };
   $('meGal').onclick = function(){ gal(R.me_id); };
   signAll();
@@ -726,10 +733,108 @@ function menu(){
     var u = b.getAttribute('data-u'), a = b.getAttribute('data-act'), m = R.members.find(function(x){ return x.uid === u; });
     if (a === 'rep') b.onclick = function(){ s.close(); report(null, u); };
     if (a === 'gal') b.onclick = function(){ gal(u); };
+    if (a === 'card') b.onclick = function(){ s.close(); card(u); };
     if (a === 'blk') b.onclick = async function(){ await DT.rpc('dt_block', { p_user: u, p_on: !m.blocked }); s.close(); await loadRoom(); reloadShown(); DT.toast(m.blocked ? '차단을 풀었어요.' : '차단했어요.'); };
     if (a === 'kick') b.onclick = twice('한 번 더', async function(){ var r = await DT.rpc('dt_kick', { p_room: ROOM, p_user: u }); s.close(); DT.toast(r.ok ? m.nick + '님을 내보냈어요.' : DT.errText(r.error)); await loadRoom(); newer(); ping('room'); });
     if (a === 'own') b.onclick = twice('한 번 더', async function(){ var r = await DT.rpc('dt_transfer', { p_room: ROOM, p_user: u }); s.close(); DT.toast(r.ok ? m.nick + '님이 새 방장이에요.' : DT.errText(r.error)); await loadRoom(); newer(); ping('room'); });
   });
+}
+
+/* ---------- 📞 통화 · ☎ 구내 공중전화 · ✉️ 쪽지 (2026-12-11 · 53_dantok_calls.sql) ----------
+   얼굴을 누르면 프로필: 통화 · 영상 통화 · 쪽지 · 갤러리 · 차단 · 신고.
+   위 ☎ = 주황 공중전화(방장 100, 나머지 101~). 통화 시간은 방 전체가 함께(1년 연장마다 음성 600분 · 영상 60분 · 보충권). */
+var PB = null, LG = null;
+async function loadBook(){
+  try { var b = await DT.rpc('dt_phonebook', { p_room: ROOM }); if (b && b.ok) PB = b; } catch (e) {}
+  await loadLog(); return PB;
+}
+async function loadLog(){
+  try { var l = await DT.rpc('dt_call_log', { p_room: ROOM }); if (l && l.ok) LG = l; } catch (e) {}
+  var pb = $('bPhone'), bd = pb && pb.querySelector('.bd'), n = LG ? LG.missed : 0;
+  if (!pb) return; if (n && !bd) { bd = document.createElement('span'); bd.className = 'bd'; pb.appendChild(bd); }
+  if (bd) { if (n) bd.textContent = n > 9 ? '9+' : n; else bd.remove(); }
+  pb.setAttribute('aria-label', '구내 공중전화' + (n ? ' · 부재중 ' + n + '통' : ''));
+}
+setInterval(function(){ if (!document.hidden && R) loadLog(); }, 60000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && R) loadLog(); });
+function extOf(uid){ if (!PB) return null; var x = (PB.list || []).filter(function(b){ return b.uid === uid; })[0]; return x ? x.ext : null; }
+async function callTo(uid, video, nick){
+  try { var c = await DT.rpc('dt_call_check', { p_room: ROOM, p_to: uid, p_video: !!video }); if (!c.ok) return callErr(c.error);
+    var ex = extOf(uid); DTCall.call({ room: ROOM, to: uid, video: !!video, who: (ex ? '☎ ' + ex + ' · ' : '') + nick });
+  } catch (e) { DT.toast(DT.errText(e)); }
+}
+function callErr(e){
+  if (e === 'call_used_up' || e === 'call_plan') return callBuy(e);
+  DT.toast(DTCall.ERRS[e] || DT.errText(e));
+}
+function callBuy(why){
+  var s = DT.sheet('<h3>📞 통화 시간</h3><p class="hint" style="font-size:15px;color:var(--ink)">' + (why === 'call_plan' ? '이용 기간이 끝난 방이에요. 1년 연장을 하면 통화 시간(음성 600분 · 영상 60분)도 함께 생겨요.' : '이 방의 통화 시간을 다 썼어요.') + '</p>' +
+    '<p class="hint">지금 남은 시간: 음성 ' + (PB ? PB.voice_left : 0) + '분 · 영상 ' + (PB ? PB.video_left : 0) + '분 (방 사람 모두가 함께 써요)</p>' +
+    (R.live ? '<button class="btn sun" type="button" data-k="dantok_voice_300" style="justify-content:space-between"><span>📞 음성 통화 +300분</span><span>3,300원</span></button><button class="btn g" type="button" data-k="dantok_video_100" style="justify-content:space-between"><span>🎥 영상 통화 +100분</span><span>3,300원</span></button>' : '') +
+    '<button class="btn ' + (R.live ? 'g' : 'sun') + '" type="button" data-k="dantok_room_1y" style="justify-content:space-between"><span>📅 방 1년 연장 (+음성 600분 · 영상 60분)</span><span>9,900원</span></button>' +
+    '<p class="hint">자동 결제 없어요. 방 사람 누구나 살 수 있고, 산 시간은 방 전체가 함께 써요.</p>');
+  s.el.querySelectorAll('[data-k]').forEach(function(b){ b.onclick = function(){ s.close(); DT.buy(b.getAttribute('data-k'), ROOM, async function(){ await loadRoom(); }); }; });
+}
+async function card(uid){
+  if (!uid) return;
+  var c; try { c = await DT.rpc('dt_member_card', { p_room: ROOM, p_uid: uid }); } catch (e) { return DT.toast(DT.errText(e)); }
+  if (!c.ok) return DT.toast(DT.errText(c.error));
+  var th = c.thread, dmLabel = th && th.state === 'open' ? '✉️ 쪽지 대화 열기' : th && th.state === 'pending' ? (th.starter_me ? '✉️ 쪽지 · 수락 기다리는 중' : '✉️ 받은 쪽지 보기 (수락 · 거절)') : '✉️ 쪽지 보내기';
+  var off = !c.in_room || c.blocked;
+  var s = DT.sheet('<div class="prof" style="align-items:center">' + DT.av(c.nick, c.color, 64, c.avatar) + '<div style="flex:1;min-width:0"><h3 style="margin:0">' + esc(c.nick) + (c.is_owner ? ' 👑' : '') + '</h3>' +
+      (c.ext ? '<div style="margin-top:4px"><span style="display:inline-block;background:#FDE3CF;color:#9A3A06;border-radius:8px;padding:2px 8px;font-weight:900;font-size:14px">☎ 구내 ' + c.ext + '</span></div>' : '') +
+      '<p class="hint" style="margin-top:4px">' + new Date(c.joined_at).toLocaleDateString('ko-KR') + '부터 이 방</p></div></div>' +
+    (c.is_me ? '<p class="hint">나예요. 통화 · 쪽지 받기는 메뉴(☰) → 📞 통화 · ✉️ 쪽지에서 켜고 끌 수 있어요.</p><button class="btn g" type="button" data-a="gal">🖼 내 갤러리</button>' :
+    '<div class="row"><button class="btn sun" type="button" data-a="call"' + (c.call_ok && !off ? '' : ' disabled') + '>📞 통화</button><button class="btn g" type="button" data-a="vcall"' + (c.call_ok && !off ? '' : ' disabled') + '>🎥 영상 통화</button></div>' +
+    (c.call_ok ? '' : '<p class="hint">이분은 이 방에서 통화 받기를 꺼 두었어요.</p>') +
+    '<button class="btn g" type="button" data-a="dm"' + ((c.dm_ok || th) && !off ? '' : ' disabled') + '>' + dmLabel + '</button>' + (c.dm_ok || th ? '' : '<p class="hint">이분은 쪽지 받기를 꺼 두었어요.</p>') +
+    '<p class="hint">번호는 서로 보이지 않아요. 통화는 방 통화 시간에서 써요(음성 ' + c.voice_left + '분 · 영상 ' + c.video_left + '분 남음).</p>' +
+    '<div class="row"><button class="btn g" type="button" data-a="gal">🖼 갤러리</button><button class="btn g" type="button" data-a="block">' + (c.blocked ? '차단 풀기' : '🚫 차단') + '</button><button class="btn g" type="button" data-a="report" style="color:var(--red)">🚩 신고</button></div>'));
+  s.el.querySelectorAll('[data-a]').forEach(function(b){ b.onclick = async function(){
+    if (b.disabled) return; var a = b.getAttribute('data-a');
+    try {
+      if (a === 'gal') return gal(uid);
+      if (a === 'call' || a === 'vcall') { s.close(); return callTo(uid, a === 'vcall', c.nick); }
+      if (a === 'dm') { s.close(); if (th && th.state !== 'declined' && !(th.state === 'pending' && th.starter_me)) { location.href = 'dm.html?t=' + th.id; return; } if (th && th.state === 'pending') return DT.toast('상대가 수락하면 이어서 보낼 수 있어요.'); if (th) return DT.toast('상대가 쪽지 대화를 거절했어요.'); return dmFirst(uid, c.nick); }
+      if (a === 'block') { await DT.rpc('dt_block', { p_user: uid, p_on: !c.blocked }); s.close(); await loadRoom(); reloadShown(); return DT.toast(c.blocked ? '차단을 풀었어요.' : '차단했어요. 글 · 통화 · 쪽지가 모두 막혀요.'); }
+      if (a === 'report') { s.close(); return report(null, uid); }
+    } catch (e) { DT.toast(DT.errText(e)); }
+  }; });
+}
+function dmFirst(uid, nick){
+  var s = DT.sheet('<h3>✉️ ' + esc(nick) + '님께 쪽지</h3><p class="hint">처음 쪽지는 상대가 「수락」하면 대화가 열려요. 수락 전에는 한 통만 보낼 수 있어요.</p><textarea id="dmT" rows="4" maxlength="1000" placeholder="반가워요! …"></textarea><button class="btn sun" type="button" id="dmGo">보내기</button>');
+  s.el.querySelector('#dmGo').onclick = async function(){
+    var t = s.el.querySelector('#dmT').value.trim(); if (!t) return;
+    try { var r = await DT.rpc('dt_dm_send', { p_room: ROOM, p_to: uid, p_body: t }); if (!r.ok) return DT.toast(({ dm_off: '이분은 쪽지 받기를 꺼 두었어요.', dm_blocked: '쪽지를 보낼 수 없는 사람이에요.', dm_pending: '상대가 수락하면 이어서 보낼 수 있어요.', dm_declined: '상대가 쪽지 대화를 거절했어요.' })[r.error] || DT.errText(r.error));
+      try { var ss = (await DT.sb.auth.getSession()).data.session; fetch(DT.URL0 + '/functions/v1/dantok-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DT.sb.supabaseKey, Authorization: 'Bearer ' + ss.access_token }, body: JSON.stringify({ dm: r.id }) }).catch(function(){}); } catch (e) {}
+      s.close(); DT.toast('쪽지를 보냈어요.'); setTimeout(function(){ location.href = 'dm.html?t=' + r.thread; }, 500);
+    } catch (e) { DT.toast(DT.errText(e)); }
+  };
+}
+async function phoneOpen(){
+  await loadBook(); if (!PB) return DT.toast('잠시 뒤에 다시 눌러 주세요.');
+  if (!PB.live) return callBuy('call_plan');
+  DTPhone.show({ book: PB.list, me: PB.me, room: R.name, log: LG ? LG.list : [], missed: LG ? LG.missed : 0, tab: LG && LG.missed ? 'log' : null,
+    onSeen: function(){ DT.rpc('dt_call_log_seen', { p_room: ROOM }).then(loadLog, function(){}); },
+    onDial: function(who){ callTo(who.uid, false, who.nick); } });
+}
+$('bPhone').onclick = phoneOpen;
+function callBox(){
+  var v = PB ? PB.voice_left : 0, w = PB ? PB.video_left : 0;
+  return '<div class="card" style="gap:8px;padding:12px">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>내 구내번호 <span style="color:#D9520C;font-size:20px">' + (PB && PB.me ? PB.me : '-') + '</span></b><a class="btn g" href="dm.html" style="flex:none;padding:8px 12px;font-size:14px">✉️ 쪽지함</a></div>' +
+    '<p class="hint">방 통화 시간: 음성 <b>' + v + '분</b> · 영상 <b>' + w + '분</b> 남음 (방 사람 모두가 함께 · 1년 연장마다 음성 600분 · 영상 60분 더해져요)</p>' +
+    '<div class="row"><button class="btn g" type="button" id="cVoice" style="flex-direction:column;gap:2px;font-size:14px;padding:10px 6px"><span>📞 음성 +300분</span><b>3,300원</b></button><button class="btn g" type="button" id="cVideo" style="flex-direction:column;gap:2px;font-size:14px;padding:10px 6px"><span>🎥 영상 +100분</span><b>3,300원</b></button></div>' +
+    '<label style="display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;font-weight:700;font-size:15px;color:var(--ink)"><input type="checkbox" id="cOk"' + (!PB || PB.call_ok ? ' checked' : '') + ' style="width:22px;height:22px;flex:none;margin:0"><span>이 방 사람에게서 전화 받기</span></label>' +
+    '<label style="display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;font-weight:700;font-size:15px;color:var(--ink)"><input type="checkbox" id="dOk"' + (!PB || PB.dm_ok ? ' checked' : '') + ' style="width:22px;height:22px;flex:none;margin:0"><span>이 방 사람에게서 쪽지 받기</span></label></div>';
+}
+function wireCallBox(s){
+  var buy = function(k){ return function(){ if (!R.live) return DT.toast('이용 기간이 남아 있는 방에서 보충할 수 있어요.'); s.close(); DT.buy(k, ROOM, async function(){ await loadRoom(); }); }; };
+  if ($('cVoice')) $('cVoice').onclick = buy('dantok_voice_300');
+  if ($('cVideo')) $('cVideo').onclick = buy('dantok_video_100');
+  var pref = async function(){ try { await DT.rpc('dt_call_prefs', { p_room: ROOM, p_call_ok: $('cOk').checked, p_dm_ok: $('dOk').checked }); DT.toast('바꿨어요.'); loadBook(); } catch (e) { DT.toast(DT.errText(e)); } };
+  if ($('cOk')) $('cOk').onchange = pref;
+  if ($('dOk')) $('dOk').onchange = pref;
 }
 
 function gal(u){ if (u) location.href = 'gallery.html?r=' + encodeURIComponent(ROOM) + '&u=' + encodeURIComponent(u); }

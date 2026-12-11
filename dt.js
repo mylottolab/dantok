@@ -215,7 +215,7 @@
     if (r.data && r.data.ok) { try { localStorage.setItem('dt_push_at', String(Date.now())); localStorage.setItem('dt_push_caps', caps); } catch (e) {} }
   }
   (function(){ var P = PN(); if (!P || window.__dtTap) return; window.__dtTap = true;
-    P.addListener('pushNotificationActionPerformed', function(a){ var d = (a && a.notification && a.notification.data) || {}; if (d.url && /^room\.html\?r=[0-9a-f-]{36}$/.test(d.url)) location.href = d.url; });
+    P.addListener('pushNotificationActionPerformed', function(a){ var d = (a && a.notification && a.notification.data) || {}; if (d.url && /^(room\.html\?r=[0-9a-f-]{36}|dm\.html)$/.test(d.url)) location.href = (/\/(yaja|boss)\//.test(location.pathname) ? '../' : '') + d.url; });
     setTimeout(function(){ pushSync().catch(function(){}); }, 1500); })();
   /* 🍎 2026-12-02 앱스토어 출시 — 휴대폰 브라우저 · 컴퓨터로 볼 때만 첫 화면 위에 「App Store에서 받기」 (앱 안에서는 안 보임) */
   var APPSTORE = 'https://apps.apple.com/app/id6835738691';
