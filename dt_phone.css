@@ -61,3 +61,10 @@
 .pp-msg small{ font-size:11.5px; font-weight:700; opacity:.75; }
 .pp-msg.ready{ opacity:1; box-shadow:0 3px 0 #B9A27E, 0 0 0 3px rgba(255,255,255,.55), 0 4px 8px rgba(0,0,0,.25); }
 .pp-msg:active{ transform:translateY(3px); }
+/* 🎥 공중전화 「영상 걸기」 · 「둘만 문자」 두 칸 (2026-12-12) */
+.pp-two{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pp-two .pp-msg, .pp-two .pp-vid{ min-height:50px; font-size:14.5px; padding:4px 6px; line-height:1.25; }
+.pp-two small{ display:block; font-size:11px; font-weight:700; opacity:.75; }
+.pp-vid{ border-radius:12px; border:0; cursor:pointer; font-family:inherit; font-weight:900; color:#fff; background:linear-gradient(180deg, #4D79B8, #335C96); box-shadow:0 3px 0 #22426F, 0 4px 6px rgba(0,0,0,.22); opacity:.6; transition:opacity .15s; }
+.pp-vid.ready{ opacity:1; box-shadow:0 3px 0 #22426F, 0 0 0 3px rgba(255,255,255,.5), 0 4px 8px rgba(0,0,0,.25); }
+.pp-vid:active{ transform:translateY(3px); }

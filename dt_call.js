@@ -104,8 +104,12 @@
     };
     E.flushIce = async function(){ var q = E.queue; E.queue = []; for (var i = 0; i < q.length; i++) { try { await E.pc.addIceCandidate(q[i]); } catch (e) {} } };
     E.tick = function(){
-      var iv = setInterval(function(){ if (E.ended) return clearInterval(iv); o.view.state(fmt((Date.now() - E.startAt) / 1000)); }, 1000);
+      /* ⏱ 2026-12-12 「지난 시간 / 최대 N분」, 마지막 1분은 「⏰ 0:45 남았어요」 + 한 번 알림 (영상은 한 번에 최대 5분 · 55) */
+      var iv = setInterval(function(){ if (E.ended) return clearInterval(iv);
+        var el = (Date.now() - E.startAt) / 1000, lf = o.maxMin ? o.maxMin * 60 - el : 0;
+        o.view.state(o.maxMin && lf <= 60 ? o.t('⏰ ' + fmt(Math.max(0, lf)) + ' 남았어요', '⏰ ' + fmt(Math.max(0, lf)) + ' left') : fmt(el) + (o.maxMin ? o.t(' / 최대 ' + o.maxMin + '분', ' / max ' + o.maxMin + ' min') : '')); }, 1000);
       E.timers.push(iv);
+      if (o.maxMin > 1) E.timers.push(setTimeout(function(){ if (!E.ended) { try { D.toast(o.t('1분 뒤에 통화가 끝나요.', 'The call ends in 1 minute.')); navigator.vibrate && navigator.vibrate([80, 80, 80]); } catch (e) {} } }, (o.maxMin - 1) * 60e3));
       if (o.maxMin) E.timers.push(setTimeout(function(){ E.end('limit'); }, o.maxMin * 60e3));
     };
     E.end = function(why){

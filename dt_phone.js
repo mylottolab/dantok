@@ -30,6 +30,7 @@
     n.textContent = msg || (digits.length === 3 ? (who ? (who.me ? '내 번호예요' : (who.is_owner ? '방장 · ' : '') + who.nick + (who.call_ok ? '' : ' (받기 꺼 둠)')) : '없는 번호예요') : '구내번호 세 자리를 누르세요');
     el.querySelector('.pp-go').classList.toggle('ready', !!(who && !who.me));
     var mb = el.querySelector('.pp-msg'); if (mb) mb.classList.toggle('ready', !!(who && !who.me));
+    var vb = el.querySelector('.pp-vid'); if (vb) vb.classList.toggle('ready', !!(who && !who.me));
   }
   function press(k){
     buzz(); tone(DTMF[k] || [941, 1336], 120);
@@ -39,7 +40,7 @@
     else digits = k;
     paint();
   }
-  function dial(){
+  function dial(video){
     var who = digits.length === 3 ? find(digits) : null;
     if (!who) { busy(); return paint(digits.length === 3 ? '없는 번호예요. 번호부(#)를 보세요' : '세 자리를 다 누르세요', 'err'); }
     if (who.me) { busy(); return paint('내 번호예요', 'err'); }
@@ -47,7 +48,7 @@
     if (!who.call_ok) { busy(); return paint(who.nick + '님은 통화 받기를 꺼 두었어요', 'err'); }
     tone([350, 440], 400, .06);
     el.classList.add('lift');
-    setTimeout(function(){ var f = opt.onDial; close(); f && f(who); }, 380);
+    setTimeout(function(){ var f = opt.onDial; close(); f && f(who, video === true); }, 380);
   }
   /* ✉️ 2026-12-11 같은 번호로 「둘만 문자」 → 방 위에 구름 쪽지 */
   function msg(){
@@ -85,7 +86,7 @@
   function close(){ if (el) { el.remove(); el = null; document.removeEventListener('keydown', key); } }
   function key(e){
     if (!el) return;
-    if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('*'); else if (e.key === 'Enter') dial(); else if (e.key === 'Escape') close();
+    if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('*'); else if (e.key === 'Enter') dial(false); else if (e.key === 'Escape') close();
   }
 
   function show(o){
@@ -106,7 +107,8 @@
               '<div class="pp-lcd"><div class="pp-num">- - -</div><div class="pp-who">구내번호 세 자리를 누르세요</div></div>' +
               '<div class="pp-keys">' + keys.map(function(k){ return '<button type="button" data-k="' + k + '"' + (lab[k] ? ' class="sm" aria-label="' + lab[k] + '"' : '') + '>' + (lab[k] || k) + '</button>'; }).join('') + '</div>' +
               '<button type="button" class="pp-go">📞 수화기 들고 걸기</button>' +
-              (opt.onMsg ? '<button type="button" class="pp-msg">✉️ 둘만 문자 보내기 <small>(다른 사람은 못 봐요)</small></button>' : '') +
+              '<div class="pp-two"><button type="button" class="pp-vid">🎥 영상 걸기 <small>(최대 5분)</small></button>' +
+              (opt.onMsg ? '<button type="button" class="pp-msg">✉️ 둘만 문자 <small>(나만 · 상대만)</small></button>' : '') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="pp-foot"><span class="pp-ret"></span><small>번호는 서로 보이지 않아요 · 통화는 방 통화 시간에서</small></div>' +
@@ -122,9 +124,10 @@
     el.querySelectorAll('[data-e]').forEach(function(b){ b.onclick = function(){ digits = b.getAttribute('data-e'); tone([941, 1477], 90); paint(); el.querySelectorAll('.pp-book').forEach(function(x){ x.hidden = true; }); el.querySelectorAll('.pp-tabs button').forEach(function(x){ x.classList.remove('on'); }); el.querySelector('.pp-lcd').scrollIntoView({ block: 'center', behavior: 'smooth' }); }; });
     el.querySelectorAll('.pp-tabs [data-t]').forEach(function(b){ b.onclick = function(){ tab(b.getAttribute('data-t')); }; });
     if (opt.tab) setTimeout(function(){ tab(opt.tab); }, 50);
-    el.querySelector('.pp-go').onclick = dial;
+    el.querySelector('.pp-go').onclick = function(){ dial(false); };
+    el.querySelector('.pp-vid').onclick = function(){ dial(true); };
     if (el.querySelector('.pp-msg')) el.querySelector('.pp-msg').onclick = msg;
-    el.querySelector('.pp-hs').onclick = dial;
+    el.querySelector('.pp-hs').onclick = function(){ dial(false); };
     el.querySelector('.pp-x').onclick = close;
     el.onclick = function(e){ if (e.target === el) close(); };
     document.addEventListener('keydown', key);
