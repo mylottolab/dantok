@@ -25,7 +25,7 @@
     readyP = (async function(){
       var s = (await sb.auth.getSession()).data.session;
       if (s && s.user) return s.user;
-      var r = await sb.auth.signInAnonymously();
+      var r = await sb.auth.signInAnonymously({ options: { data: { app: (function(){ var a = ''; try { a = localStorage.getItem('dt_app') || ''; } catch (e) {} if (/\/yaja\//.test(location.pathname)) a = 'yaja'; else if (/\/boss\//.test(location.pathname)) a = 'boss'; a = (a === 'yaja' || a === 'boss') ? a : 'dantok'; return /phoneplusone/.test(location.hostname) ? 'ppo_room' : a; })() } } });   /* 관리자 통계: 어느 앱에서 시작했는지 */
       if (r.error) { readyP = null; throw r.error; }
       return r.data.user;
     })();
