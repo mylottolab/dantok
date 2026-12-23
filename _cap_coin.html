@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="dt.css"><link rel="stylesheet" href="dt_phone.css"></head><body style="background:var(--bg)">
+<script src="/__mock_dt.js"></script>
+<script src="dt_phone.js"></script><script src="dt_coin.js"></script>
+<script>DTCoin.init('R1');setTimeout(function(){DTPhone.show({book:[{ext:100,nick:'방장',is_owner:true,me:true},{ext:101,nick:'엄마',call_ok:true}],me:100,room:'우리 가족',log:[],onDial:function(){}});},300);
+if(location.hash=='#ins')setTimeout(function(){DTCoin.__ins&&0;var t=document.querySelector('.dtc-tray');t&&t.click();},1200);
+if(location.hash=='#sheet')setTimeout(function(){DTPhone.close();DTCoin.sheet()},900);
+if(location.hash=='#bank')setTimeout(function(){DTPhone.close();DTCoin.bank()},900);</script></body></html>
