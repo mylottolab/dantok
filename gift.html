@@ -34,6 +34,9 @@ label.cov{display:flex;flex-direction:column;gap:6px}
 .prod .btn{justify-content:space-between}
 .prod .btn.on{outline:3px solid #7C3AED}
 .cov{font-size:14px;line-height:1.7;opacity:.9}
+label.easy{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;border:2px solid #7C3AED;cursor:pointer;font-weight:600}
+label.easy input{width:auto;flex:none;margin-top:4px;transform:scale(1.3)}
+.easyf{display:flex;flex-direction:column;gap:10px}
 input.txt,textarea.txt{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(128,128,128,.3));background:var(--card);color:var(--ink)}
 </style>
 </head>
@@ -89,17 +92,30 @@ input.txt,textarea.txt{width:100%;box-sizing:border-box;font:inherit;padding:11p
       '<section class="card"><h2>보내는 마음</h2>' +
       '<label class="cov"><span>받는 분께 보일 내 이름</span><input class="txt" id="snd" maxlength="20" placeholder="예: 엄마 · 김사장 · 동창회 총무"></label>' +
       '<label class="cov"><span>한마디 (선택)</span><textarea class="txt" id="msg" maxlength="200" rows="3" placeholder="예: 우리 가족방 1년 더 써요!"></textarea></label>' +
+      '<label class="easy"><input type="checkbox" id="easy"><span><b>🛠 받는 분이 휴대폰을 잘 못 다루세요</b><br><small>체크하면 결제 뒤 위브 고객센터가 받는 분 단톡방에 <b>대신 붙여 드려요</b>. 받는 분은 아무것도 안 하셔도 돼요.</small></span></label>' +
+      '<div id="easyBox" hidden class="easyf">' +
+      '<label class="cov"><span>받는 분이 누구신지 · 어떤 방을 쓰시는지</span><textarea class="txt" id="eMemo" maxlength="200" rows="3" placeholder="예: 어머니(별명 「영희」)가 쓰시는 「한마음 가족방」"></textarea></label>' +
+      '<label class="cov"><span>아시면 — 받는 분 방 초대 코드 또는 단톡방 아이디 (선택)</span><input class="txt" id="eKey" maxlength="20" autocapitalize="none" placeholder="예: K7M2QX 또는 minsu"></label>' +
+      '<label class="cov"><span>확인이 필요할 때 연락받을 내 이메일 · 카카오톡 아이디 (선택)</span><input class="txt" id="eWho" maxlength="60" autocapitalize="none" placeholder="예: kim@naver.com"></label>' +
+      '<p class="hint">받는 분의 전화번호 · 주민번호는 적지 마세요. 적어 주신 내용은 이 선물을 붙이는 데만 씁니다.</p></div>' +
       '<button class="btn sun" type="button" id="go">🎁 선물 사기</button>' +
       '<p class="hint">카드로 결제하면 <b>선물 번호와 링크</b>가 나와요. 카카오톡 · 문자로 보내면, 받는 분이 열어서 자기 단톡방에 붙입니다. 산 분께는 붙지 않아요. 자동 결제 없음. 받는 분이 받기 전에는 고객센터에서 취소할 수 있어요.</p></section>' +
       '<a class="btn g" href="gift.html?mine=1">📜 내가 보낸 선물</a>';
     function pick(k){ sku = k; V.querySelectorAll('#prod [data-k]').forEach(function(b){ var on = b.getAttribute('data-k') === k; b.classList.toggle('on', on); b.classList.toggle('sun', on); b.classList.toggle('g', !on); }); $('what').textContent = WHAT[k] || ''; }
     V.querySelectorAll('#prod [data-k]').forEach(function(b){ b.onclick = function(){ pick(b.getAttribute('data-k')); }; });
     pick(sku);
+    $('easy').onchange = function(){ $('easyBox').hidden = !this.checked; if (this.checked) $('eMemo').focus(); };
     try { $('snd').value = localStorage.getItem('dt_gift_sender') || ''; } catch (e) {}
     $('go').onclick = async function(){
       var snd = $('snd').value.trim(), msg = $('msg').value.trim(), b = this;
       if (!snd) { DT.toast('받는 분께 보일 이름을 적어 주세요.'); $('snd').focus(); return; }
       if (!window.ACWeb) return DT.toast('결제 창을 열지 못했어요. 새로 고친 뒤 다시 눌러 주세요.');
+      var easy = $('easy').checked;
+      if (easy && !$('eMemo').value.trim() && !$('eKey').value.trim()) { DT.toast('받는 분이 누구신지 한 줄만 적어 주세요.'); $('eMemo').focus(); return; }
+      try {   // 🛠 결제 뒤 선물 번호가 나오면 바로 위브에 맡깁니다(madeView)
+        if (easy) localStorage.setItem('dt_gift_req', JSON.stringify({ memo: $('eMemo').value.trim(), key: $('eKey').value.trim(), who: $('eWho').value.trim(), at: Date.now() }));
+        else localStorage.removeItem('dt_gift_req');
+      } catch (e) {}
       b.disabled = true;
       try { localStorage.setItem('dt_gift_sender', snd); localStorage.setItem('dt_pay_back', location.href); } catch (e) {}
       try { await DT.ready(); await ACWeb.inicis(DT.sb, sku, { gift: true, sender: snd, message: msg }, { buyername: snd, buyertel: '', buyeremail: '' }); }
@@ -119,10 +135,11 @@ input.txt,textarea.txt{width:100%;box-sizing:border-box;font:inherit;padding:11p
       (gal ? '' : '<label class="cov"><span>받는 분 방의 <b>초대 코드</b> (6자 · 방 ☰ → 초대하기에 있어요)</span><input class="txt" id="irc" maxlength="8" autocapitalize="characters" placeholder="예: K7M2QX"></label>') +
       '<label class="cov"><span>받는 분의 <b>단톡방 아이디</b>' + (gal ? '' : ' (선택)') + '</span><input class="txt" id="iid" maxlength="20" autocapitalize="none" placeholder="☰ → 휴대폰 바꿀 때 로 정한 아이디"></label>' +
       '<button class="btn sun" type="button" id="igo">지금 붙여 주기</button>' +
-      '<details style="margin-top:6px"><summary class="cov" style="cursor:pointer"><b>정보를 잘 모르겠어요 → 위브에 맡기기</b></summary>' +
+      '<div style="margin-top:10px;padding-top:12px;border-top:1px dashed var(--line,rgba(128,128,128,.3))"><b>코드 · 아이디를 모르시면 → 🛠 위브에 맡기기</b>' +
       '<p class="cov">받는 분을 알아볼 수 있는 내용(방 이름 · 별명 · 언제 어디서 쓰시는지 등)을 적어 주시면, 위브 고객센터가 확인해서 붙여 드려요. 전화번호 · 주민번호 같은 개인정보는 적지 마세요.</p>' +
-      '<textarea class="txt" id="imemo" maxlength="300" rows="3" placeholder="예: 어머니가 쓰시는 「한마음 가족방」, 별명 「영희」"></textarea>' +
-      '<button class="btn g" type="button" id="ireq">위브에 맡기기</button></details></section>';
+      '<textarea class="txt" id="imemo" maxlength="240" rows="3" placeholder="예: 어머니가 쓰시는 「한마음 가족방」, 별명 「영희」"></textarea>' +
+      '<label class="cov"><span>확인이 필요할 때 연락받을 내 이메일 · 카카오톡 아이디 (선택)</span><input class="txt" id="iwho" maxlength="60" autocapitalize="none"></label>' +
+      '<button class="btn" type="button" id="ireq" style="background:#7C3AED;color:#fff">🛠 위브에 맡기기</button></div></section>';
   }
   function wireInstall(code, after){
     $('igo').onclick = async function(){
@@ -139,7 +156,7 @@ input.txt,textarea.txt{width:100%;box-sizing:border-box;font:inherit;padding:11p
     $('ireq').onclick = async function(){
       var b = this; b.disabled = true;
       try {
-        var r = await DT.rpc('dt_gift_request', { p_code: code, p_room_code: ($('irc') || {}).value || '', p_user_id: $('iid').value || '', p_memo: $('imemo').value || '' });
+        var r = await DT.rpc('dt_gift_request', { p_code: code, p_room_code: ($('irc') || {}).value || '', p_user_id: $('iid').value || '', p_memo: ($('imemo').value || '') + ($('iwho').value.trim() ? ' [연락: ' + $('iwho').value.trim() + ']' : '') });
         if (!r || !r.ok) { DT.toast(IERR[r && r.error] || '맡기지 못했어요.'); b.disabled = false; return; }
         DT.toast('맡겼어요. 위브 고객센터가 확인해서 붙여 드릴게요.');
       } catch (e) { DT.toast(DT.errText(e)); b.disabled = false; }
@@ -153,6 +170,7 @@ input.txt,textarea.txt{width:100%;box-sizing:border-box;font:inherit;padding:11p
     if (!g || !g.ok) { V.innerHTML = '<section class="card"><h2>🔎 선물 번호를 아직 찾지 못했어요</h2><p class="cov">결제를 마치셨다면 잠시 뒤 「내가 보낸 선물」에서 번호를 볼 수 있어요.</p><a class="btn" href="gift.html?mine=1">📜 내가 보낸 선물</a></section>'; return; }
     if (g.status !== 'paid') { V.innerHTML = '<section class="card"><h2>' + (g.status === 'redeemed' ? '✅ 이미 받은 선물이에요' : '취소된 선물이에요') + '</h2><a class="btn g" href="gift.html?mine=1">📜 내가 보낸 선물</a></section>'; return; }
     V.innerHTML = '<section class="gcard"><div class="big">🎁</div><h2>선물이 준비됐어요</h2><div>' + esc(nm(g.sku)) + '</div></section>' +
+      '<section class="card" id="asked" hidden style="border:2px solid #7C3AED"><h2>🛠 위브에 맡겼어요</h2><p class="cov">고객센터가 받는 분을 확인해서 <b>대신 붙여 드릴게요</b>. 붙이면 「📜 내가 보낸 선물」에 「위브가 대신 붙였어요」로 보여요. 받는 분께 링크를 따로 보내지 않으셔도 돼요.</p></section>' +
       '<section class="card"><p class="cov">아래 <b>보내기</b>로 받는 분께 링크를 보내 주세요. 받는 분이 열고 「내 단톡방에 붙이기」를 누르면 끝이에요.</p>' +
       '<div class="code">' + esc(fmt(code)) + '</div>' +
       '<button class="btn sun" type="button" id="sh">📤 카카오톡 · 문자로 보내기</button>' +
@@ -162,6 +180,19 @@ input.txt,textarea.txt{width:100%;box-sizing:border-box;font:inherit;padding:11p
       '<a class="btn g" href="gift.html?mine=1">📜 내가 보낸 선물</a>';
     $('sh').onclick = function(){ shareGift(code, g.sku, g.sender); };
     wireInstall(code, function(){ location.href = 'gift.html?mine=1'; });
+    /* 🛠 살 때 「대신 붙여 드려요」를 체크했으면 바로 맡김 */
+    var req = null; try { req = JSON.parse(localStorage.getItem('dt_gift_req') || 'null'); } catch (e) {}
+    if (req && Date.now() - (req.at || 0) < 3 * 3600e3) {
+      var k = String(req.key || '').trim(), isCode = /^[A-Za-z0-9]{6}$/.test(k);   // 6자면 방 초대 코드로(운영자 화면에는 메모에도 남김)
+      try {
+        var rr = await DT.rpc('dt_gift_request', { p_code: code, p_room_code: isCode ? k.toUpperCase() : '', p_user_id: isCode ? '' : k,
+          p_memo: (req.memo || '') + (k ? ' [코드 · 아이디: ' + k + ']' : '') + (req.who ? ' [연락: ' + req.who + ']' : '') });
+        if (rr && rr.ok) {
+          localStorage.removeItem('dt_gift_req');
+          $('asked').hidden = false;
+        }
+      } catch (e) {}
+    }
     $('cp').onclick = function(){ DT.copy(link(code)); };
   }
 
