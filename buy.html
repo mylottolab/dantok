@@ -48,6 +48,17 @@
     <div id="rooms" style="display:flex;flex-direction:column;gap:12px"><p class="hint">불러오는 중…</p></div>
   </section>
 
+  <!-- 🎁 2026-12-24 선물하기 · 선물 받기 (gift.html) — 선물 사기는 웹에서만, 아이폰 앱 안에서는 둘 다 숨김(스토어 규칙) -->
+  <section class="card" id="giftBox" hidden>
+    <h2>🎁 선물</h2>
+    <p class="cov">방 이용권 · 갤러리를 다른 분께 선물할 수 있어요. 선물 번호와 링크를 카카오톡 · 문자로 보내면, 받는 분이 자기 단톡방에 붙여요. 어려워하시는 분께는 대신 붙여 드려요.</p>
+    <div class="rm" style="border:none;padding:0"><div class="bt">
+      <a class="btn sun" id="gBuy" href="gift.html"><span>🎁 선물하기</span><small>웹에서</small></a>
+      <a class="btn g" href="gift.html?got=1"><span>🎟 받은 선물 번호 넣기</span><small>›</small></a>
+      <a class="btn g" id="gMine" href="gift.html?mine=1"><span>📜 내가 보낸 선물</span><small>›</small></a>
+    </div></div>
+  </section>
+
   <section class="card">
     <h2 id="hGal">📦 내 갤러리</h2>
     <p class="cov" id="galLead">내 갤러리는 방 저장 공간과 따로예요. 사진 200장 · 500MB까지는 무료이고, 이용권이 있으면 정한 용량까지 사진과 동영상(한 개 100MB까지)을 올려요.</p>
@@ -111,6 +122,12 @@
     document.querySelector('.w').appendChild(w);
     $('back').href = './';
   }
+  (function(){   // 🎁 선물: 아이폰 앱 안에서는 숨김 · 다른 앱 안에서는 「받기」만
+    var inApp = !!(window.ACStore && ACStore.inApp && ACStore.inApp()), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (EN || (inApp && ios) || window.WAFA_GARIM || /(^|\.)wafa\.kr$/.test(location.hostname)) return;   // 와파 안 단톡방은 다음 단계
+    $('giftBox').hidden = false;
+    if (inApp) { $('gBuy').remove(); $('gMine').remove(); }
+  })();
   load();
 })();
 </script>
